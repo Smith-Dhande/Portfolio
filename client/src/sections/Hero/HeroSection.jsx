@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { InteractiveCharacter } from '../../components/character/InteractiveCharacter';
-import { ArrowDown, Code2, Sparkles, MapPin } from 'lucide-react';
+import { HeroScrubVideo } from '../../components/hero-video/HeroScrubVideo';
+import { ArrowDown } from 'lucide-react';
 
 const ROTATING_TITLES = [
   'Full-Stack Developer',
@@ -107,17 +107,14 @@ export const HeroSection = () => {
           </div>
         </motion.div>
 
-        {/* Right Column: Interactive Character (Central Visual Personality, 5 Cols) */}
+        {/* Right Column: Mouse-scrub Video Visual (5 Cols) */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-5 flex flex-col items-center justify-center relative w-full"
         >
-          {/* Mascot directly integrated into hero without box or labels */}
-          <div className="w-full flex items-center justify-center py-2">
-            <InteractiveCharacter size={480} />
-          </div>
+          <HeroScrubVideo />
         </motion.div>
       </div>
 
