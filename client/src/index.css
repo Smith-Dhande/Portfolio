@@ -3,18 +3,23 @@
 @tailwind utilities;
 
 :root {
-  /* Default Dark Theme Tokens */
-  --color-bg: #0B0B0B;
-  --color-bg-secondary: #141414;
-  --color-bg-tertiary: #1C1C1C;
-  --color-text: #F5F3EF;
-  --color-text-secondary: #929292;
-  --color-text-muted: #5E5E5E;
-  --color-border: #292929;
-  --color-border-subtle: #1C1C1C;
-  --color-accent: #E5E1D8;
-  --color-accent-hover: #FFFFFF;
-  --color-accent-glow: rgba(245, 243, 239, 0.08);
+  /* Default Dark Theme Tokens — Black, White & Electric Blue */
+  --color-bg: #0A0A0A;
+  --color-bg-secondary: #111111;
+  --color-bg-tertiary: #1A1A1A;
+  --color-text: #FFFFFF;
+  --color-text-secondary: #8A8A8A;
+  --color-text-muted: #555555;
+  --color-border: #252525;
+  --color-border-subtle: #1A1A1A;
+  --color-accent: #2563FF;
+  --color-accent-hover: #4580FF;
+  --color-accent-glow: rgba(37, 99, 255, 0.10);
+  --color-accent-blue: #2563FF;
+  --color-accent-blue-hover: #4580FF;
+  --color-accent-blue-glow: rgba(37, 99, 255, 0.12);
+  --color-accent-blue-muted: rgba(37, 99, 255, 0.70);
+  --color-accent-blue-subtle: rgba(37, 99, 255, 0.18);
 
   --font-serif: 'DM Serif Display', Georgia, serif;
   --font-impact: 'Anton', Impact, sans-serif;
@@ -32,9 +37,14 @@ html.light {
   --color-text-muted: #9E9A92;
   --color-border: #D9D6D0;
   --color-border-subtle: #E8E5DF;
-  --color-accent: #151515;
-  --color-accent-hover: #000000;
-  --color-accent-glow: rgba(21, 21, 21, 0.06);
+  --color-accent: #2563FF;
+  --color-accent-hover: #1D4FCC;
+  --color-accent-glow: rgba(37, 99, 255, 0.08);
+  --color-accent-blue: #2563FF;
+  --color-accent-blue-hover: #1D4FCC;
+  --color-accent-blue-glow: rgba(37, 99, 255, 0.08);
+  --color-accent-blue-muted: rgba(37, 99, 255, 0.85);
+  --color-accent-blue-subtle: rgba(37, 99, 255, 0.12);
 }
 
 /* Base resets & smooth rendering */
@@ -49,7 +59,33 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   overflow-x: hidden;
-  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ─── Cinematic Circular Reveal Theme Transition (View Transitions API) ─── */
+
+/* Disable default cross-fade so we control the animation ourselves */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The old snapshot sits behind the new one; the new one is clipped to the
+   expanding circle, progressively revealing the new theme content. */
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 /* Lenis Recommended CSS */

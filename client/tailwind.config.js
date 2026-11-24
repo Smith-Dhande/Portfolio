@@ -26,6 +26,11 @@ export default {
           DEFAULT: 'var(--color-accent)',
           hover: 'var(--color-accent-hover)',
           warm: '#F15A24',
+          blue: 'var(--color-accent-blue)',
+          'blue-hover': 'var(--color-accent-blue-hover)',
+          'blue-glow': 'var(--color-accent-blue-glow)',
+          'blue-muted': 'var(--color-accent-blue-muted)',
+          'blue-subtle': 'var(--color-accent-blue-subtle)',
         }
       },
       fontFamily: {

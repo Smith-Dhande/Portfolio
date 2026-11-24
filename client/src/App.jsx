@@ -11,7 +11,7 @@ function App() {
     <ThemeProvider>
       <SmoothScroll>
         <Router>
-          <div className="min-h-screen bg-bg text-text relative selection:bg-accent selection:text-bg">
+          <div className="min-h-screen bg-bg text-text relative selection:bg-accent-blue/30 selection:text-text">
             <Navbar />
             <Routes>
               <Route path="/" element={<Home />} />

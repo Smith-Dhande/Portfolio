@@ -22,10 +22,10 @@ export const MarqueeSection = () => {
         <div className="flex items-center shrink-0 gap-8 sm:gap-12 animate-marquee pr-8 sm:pr-12">
           {items.map((item, idx) => (
             <div key={`track1-${idx}`} className="flex items-center gap-8 sm:gap-12">
-              <span className="text-xl sm:text-2xl md:text-3xl font-editorial-impact tracking-wider text-text uppercase whitespace-nowrap hover:text-text-secondary transition-colors">
+              <span className="text-xl sm:text-2xl md:text-3xl font-editorial-impact tracking-wider text-text uppercase whitespace-nowrap hover:text-accent-blue transition-colors">
                 {item}
               </span>
-              <span className="w-2 h-2 rounded-full bg-accent/60 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-accent-blue shrink-0" />
             </div>
           ))}
         </div>
@@ -34,10 +34,10 @@ export const MarqueeSection = () => {
         <div className="flex items-center shrink-0 gap-8 sm:gap-12 animate-marquee pr-8 sm:pr-12" aria-hidden="true">
           {items.map((item, idx) => (
             <div key={`track2-${idx}`} className="flex items-center gap-8 sm:gap-12">
-              <span className="text-xl sm:text-2xl md:text-3xl font-editorial-impact tracking-wider text-text uppercase whitespace-nowrap hover:text-text-secondary transition-colors">
+              <span className="text-xl sm:text-2xl md:text-3xl font-editorial-impact tracking-wider text-text uppercase whitespace-nowrap hover:text-accent-blue transition-colors">
                 {item}
               </span>
-              <span className="w-2 h-2 rounded-full bg-accent/60 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-accent-blue shrink-0" />
             </div>
           ))}
         </div>

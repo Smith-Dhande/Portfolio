@@ -13,7 +13,7 @@ export const ProjectCard = ({ project, index }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      className={`group relative rounded-3xl bg-bg-secondary/60 border border-border hover:border-text-secondary/50 transition-all duration-500 overflow-hidden flex flex-col justify-between ${
+      className={`group relative rounded-3xl bg-bg-secondary/60 border border-border hover:border-accent-blue/40 transition-all duration-500 overflow-hidden flex flex-col justify-between ${
         isLandscape ? 'md:col-span-2' : ''
       }`}
     >
@@ -25,7 +25,7 @@ export const ProjectCard = ({ project, index }) => {
         <div className="absolute inset-0 p-6 flex flex-col justify-between transition-transform duration-700 group-hover:scale-105">
           {/* Top Bar inside image */}
           <div className="flex items-center justify-between text-xs font-mono text-text-secondary z-10">
-            <span className="px-2.5 py-1 rounded-full bg-bg/80 backdrop-blur-md border border-border/80 text-[10px] tracking-wider uppercase">
+            <span className="px-2.5 py-1 rounded-full bg-accent-blue/10 backdrop-blur-md border border-accent-blue/30 text-accent-blue text-[10px] tracking-wider uppercase font-semibold">
               {project.category}
             </span>
             <span className="px-2.5 py-1 rounded-full bg-bg/80 backdrop-blur-md border border-border/80 text-[10px] font-mono">
@@ -75,7 +75,7 @@ export const ProjectCard = ({ project, index }) => {
           <div className="flex items-center gap-2 mb-3">
             <span className={`w-2 h-2 rounded-full ${
               project.status === 'Completed' ? 'bg-emerald-500' :
-              project.status === 'In Production' ? 'bg-blue-500' :
+              project.status === 'In Production' ? 'bg-accent-blue' :
               project.status === 'In Development' ? 'bg-amber-500' : 'bg-purple-500'
             }`} />
             <span className="text-[11px] font-mono tracking-wider uppercase text-text-secondary">
@@ -99,7 +99,7 @@ export const ProjectCard = ({ project, index }) => {
           {/* Case Study Router Link */}
           <Link
             to={`/project/${project.id}`}
-            className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider uppercase text-text font-semibold hover:text-text-secondary transition-colors group/link"
+            className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider uppercase text-accent-blue font-semibold hover:text-accent-blue-hover transition-colors group/link"
           >
             <span>Read Case Study</span>
             <ArrowUpRight size={14} className="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
@@ -112,7 +112,7 @@ export const ProjectCard = ({ project, index }) => {
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-xl bg-bg border border-border text-text-secondary hover:text-text hover:border-text-secondary transition-colors"
+                className="p-2 rounded-xl bg-bg border border-border text-text-secondary hover:text-accent-blue hover:border-accent-blue/50 transition-colors"
                 title="View GitHub Repository"
                 aria-label={`View GitHub repository for ${project.title}`}
               >
@@ -124,7 +124,7 @@ export const ProjectCard = ({ project, index }) => {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-xl bg-bg border border-border text-text-secondary hover:text-text hover:border-text-secondary transition-colors flex items-center gap-1"
+                className="p-2 rounded-xl bg-bg border border-border text-text-secondary hover:text-accent-blue hover:border-accent-blue/50 transition-colors flex items-center gap-1"
                 title="Visit Live Website"
                 aria-label={`Visit live website for ${project.title}`}
               >

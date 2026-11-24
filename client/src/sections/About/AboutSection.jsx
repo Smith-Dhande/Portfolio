@@ -7,12 +7,12 @@ export const AboutSection = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-14 border-b border-border/80 gap-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-text-secondary mb-3">
+          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-accent-blue mb-3">
             <User size={13} />
             <span>05 // About & Philosophy</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-editorial-headline font-normal text-text">
-            Engineer by day, builder by craft.
+            Engineer by day, <span className="text-accent-blue">builder</span> by craft.
           </h2>
         </div>
         <p className="text-sm text-text-secondary max-w-md font-sans leading-relaxed">
@@ -41,17 +41,17 @@ export const AboutSection = () => {
           {/* Core Principles */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8 mt-8 border-t border-border/60">
             <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-text-muted mb-1">01 / Rigor</div>
+              <div className="text-xs font-mono uppercase tracking-wider text-accent-blue/70 mb-1">01 / Rigor</div>
               <div className="text-sm font-semibold text-text">Clean Architecture</div>
               <p className="text-xs text-text-secondary mt-1 font-sans">Modular, maintainable codebases without unnecessary bloat.</p>
             </div>
             <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-text-muted mb-1">02 / Speed</div>
+              <div className="text-xs font-mono uppercase tracking-wider text-accent-blue/70 mb-1">02 / Speed</div>
               <div className="text-sm font-semibold text-text">Performance First</div>
               <p className="text-xs text-text-secondary mt-1 font-sans">Sub-second loads, 100/100 Core Web Vitals, zero layout shifts.</p>
             </div>
             <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-text-muted mb-1">03 / Security</div>
+              <div className="text-xs font-mono uppercase tracking-wider text-accent-blue/70 mb-1">03 / Security</div>
               <div className="text-sm font-semibold text-text">Defensive Mindset</div>
               <p className="text-xs text-text-secondary mt-1 font-sans">Cisco certified cybersecurity fundamentals & safe API contracts.</p>
             </div>
@@ -62,7 +62,7 @@ export const AboutSection = () => {
         <div className="lg:col-span-5 flex flex-col justify-between gap-6">
           {/* Academic Card */}
           <div className="p-7 rounded-3xl bg-bg-secondary/60 border border-border">
-            <div className="flex items-center gap-2.5 text-xs font-mono tracking-wider uppercase text-text-secondary mb-3">
+            <div className="flex items-center gap-2.5 text-xs font-mono tracking-wider uppercase text-accent-blue/70 mb-3">
               <BookOpen size={14} />
               <span>Academic Foundation</span>
             </div>
@@ -79,7 +79,7 @@ export const AboutSection = () => {
 
           {/* Security & Tooling Card */}
           <div className="p-7 rounded-3xl bg-bg-secondary/60 border border-border">
-            <div className="flex items-center gap-2.5 text-xs font-mono tracking-wider uppercase text-text-secondary mb-3">
+            <div className="flex items-center gap-2.5 text-xs font-mono tracking-wider uppercase text-accent-blue/70 mb-3">
               <Shield size={14} />
               <span>Cybersecurity & Local AI</span>
             </div>
@@ -98,7 +98,7 @@ export const AboutSection = () => {
 
           {/* Quote Pill */}
           <div className="p-5 rounded-2xl bg-bg-secondary/30 border border-border/60 flex items-center gap-3 text-xs font-mono text-text-secondary">
-            <Compass size={18} className="text-accent shrink-0" />
+            <Compass size={18} className="text-accent-blue shrink-0" />
             <span>"Crafting digital tools with care, clarity, and uncompromising standards."</span>
           </div>
         </div>

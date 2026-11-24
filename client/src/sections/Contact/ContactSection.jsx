@@ -52,12 +52,12 @@ export const ContactSection = () => {
     <section id="contact" className="py-24 px-4 md:px-8 max-w-7xl mx-auto border-t border-border/80">
       {/* Main Closing Headline */}
       <div className="pb-12 mb-12 border-b border-border/80">
-        <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-text-secondary mb-4">
+        <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-accent-blue mb-4">
           <Mail size={13} />
           <span>06 // Let's Connect</span>
         </div>
         <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-editorial-headline font-normal text-text max-w-3xl leading-[1.08]">
-          Have a project in mind? Let's build it right.
+          Have a project in mind? <span className="text-accent-blue">Let's build it right.</span>
         </h2>
       </div>
 
@@ -72,10 +72,10 @@ export const ContactSection = () => {
           <div className="space-y-4 pt-2">
             <a
               href="mailto:smithdhande@gmail.com"
-              className="p-5 rounded-2xl bg-bg-secondary/60 border border-border hover:border-text-secondary/50 transition-all duration-300 flex items-center justify-between group"
+              className="p-5 rounded-2xl bg-bg-secondary/60 border border-border hover:border-accent-blue/50 transition-all duration-300 flex items-center justify-between group"
             >
               <div className="flex items-center gap-3.5">
-                <div className="p-2.5 rounded-xl bg-bg border border-border text-text">
+                <div className="p-2.5 rounded-xl bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
                   <Mail size={18} />
                 </div>
                 <div>
@@ -90,10 +90,10 @@ export const ContactSection = () => {
 
             <a
               href="tel:+919823435583"
-              className="p-5 rounded-2xl bg-bg-secondary/60 border border-border hover:border-text-secondary/50 transition-all duration-300 flex items-center justify-between group"
+              className="p-5 rounded-2xl bg-bg-secondary/60 border border-border hover:border-accent-blue/50 transition-all duration-300 flex items-center justify-between group"
             >
               <div className="flex items-center gap-3.5">
-                <div className="p-2.5 rounded-xl bg-bg border border-border text-text">
+                <div className="p-2.5 rounded-xl bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
                   <Phone size={18} />
                 </div>
                 <div>
@@ -107,7 +107,7 @@ export const ContactSection = () => {
             </a>
 
             <div className="p-5 rounded-2xl bg-bg-secondary/60 border border-border flex items-center gap-3.5">
-              <div className="p-2.5 rounded-xl bg-bg border border-border text-text">
+              <div className="p-2.5 rounded-xl bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
                 <MapPin size={18} />
               </div>
               <div>
@@ -125,7 +125,7 @@ export const ContactSection = () => {
               href="https://github.com/Smith-Dhande"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-text-secondary transition-colors"
+              className="flex-1 py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-accent-blue transition-colors"
             >
               <Github size={15} />
               <span>GitHub</span>
@@ -134,7 +134,7 @@ export const ContactSection = () => {
               href="https://linkedin.com/in/sumit-dhande"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-text-secondary transition-colors"
+              className="flex-1 py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-accent-blue transition-colors"
             >
               <Linkedin size={15} />
               <span>LinkedIn</span>
@@ -161,12 +161,12 @@ export const ContactSection = () => {
               </div>
               <h4 className="text-2xl font-editorial-headline text-text">Thank You!</h4>
               <p className="text-sm text-text-secondary font-sans max-w-md">
-                Your message is prepared. If your email client didn't launch automatically, please email me directly at <a href="mailto:smithdhande@gmail.com" className="text-text underline">smithdhande@gmail.com</a>.
+                Your message is prepared. If your email client didn't launch automatically, please email me directly at <a href="mailto:smithdhande@gmail.com" className="text-accent-blue underline hover:text-accent-blue-hover transition-colors">smithdhande@gmail.com</a>.
               </p>
               <button
                 type="button"
                 onClick={() => setStatus('idle')}
-                className="mt-4 px-6 py-2 rounded-full bg-text text-bg text-xs font-mono font-semibold"
+                className="mt-4 px-6 py-2 rounded-full bg-accent-blue text-white text-xs font-mono font-semibold hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 shadow-md shadow-accent-blue-glow"
               >
                 Send Another Message
               </button>
@@ -188,7 +188,7 @@ export const ContactSection = () => {
                     placeholder="e.g. Jane Doe"
                     className={`w-full px-4 py-3 rounded-xl bg-bg border ${
                       errors.name ? 'border-red-500' : 'border-border'
-                    } text-text text-sm focus:outline-none focus:border-text transition-colors`}
+                    } text-text text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
                   {errors.name && <p className="text-[11px] font-mono text-red-400 mt-1">{errors.name}</p>}
                 </div>
@@ -207,7 +207,7 @@ export const ContactSection = () => {
                     placeholder="e.g. jane@company.com"
                     className={`w-full px-4 py-3 rounded-xl bg-bg border ${
                       errors.email ? 'border-red-500' : 'border-border'
-                    } text-text text-sm focus:outline-none focus:border-text transition-colors`}
+                    } text-text text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
                   {errors.email && <p className="text-[11px] font-mono text-red-400 mt-1">{errors.email}</p>}
                 </div>
@@ -225,7 +225,7 @@ export const ContactSection = () => {
                   value={formData.subject}
                   onChange={handleChange}
                   placeholder="e.g. Full-Stack E-Commerce Project or Engineering Role"
-                  className="w-full px-4 py-3 rounded-xl bg-bg border border-border text-text text-sm focus:outline-none focus:border-text transition-colors"
+                  className="w-full px-4 py-3 rounded-xl bg-bg border border-border text-text text-sm focus:outline-none focus:border-accent-blue transition-colors"
                 />
               </div>
 
@@ -243,7 +243,7 @@ export const ContactSection = () => {
                   placeholder="Tell me about your project, timeline, deliverables, or team requirements..."
                   className={`w-full px-4 py-3 rounded-xl bg-bg border ${
                     errors.message ? 'border-red-500' : 'border-border'
-                  } text-text text-sm focus:outline-none focus:border-text transition-colors resize-none`}
+                  } text-text text-sm focus:outline-none focus:border-accent-blue transition-colors resize-none`}
                 />
                 {errors.message && <p className="text-[11px] font-mono text-red-400 mt-1">{errors.message}</p>}
               </div>
@@ -252,7 +252,7 @@ export const ContactSection = () => {
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="w-full py-3.5 rounded-xl bg-text text-bg font-mono text-xs font-semibold tracking-wider uppercase hover:opacity-95 transition-opacity flex items-center justify-center gap-2 group disabled:opacity-50"
+                className="w-full py-3.5 rounded-xl bg-accent-blue text-white font-mono text-xs font-semibold tracking-wider uppercase hover:bg-accent-blue-hover active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 group disabled:opacity-50 shadow-md shadow-accent-blue-glow"
               >
                 <span>{status === 'submitting' ? 'Preparing Email...' : 'Send Enquiry Message'}</span>
                 <Send size={14} className="group-hover:translate-x-1 group-hover:-translate-y-0.5 transition-transform" />

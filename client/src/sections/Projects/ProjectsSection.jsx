@@ -28,12 +28,12 @@ export const ProjectsSection = () => {
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-10 border-b border-border/80 gap-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-text-secondary mb-3">
+          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-accent-blue mb-3">
             <Layers size={13} />
             <span>01 // Selected Projects</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-editorial-headline font-normal text-text">
-            Crafted with intent & precision.
+            Crafted with <span className="text-accent-blue">intent</span> & <span className="text-accent-blue">precision.</span>
           </h2>
         </div>
         <p className="text-sm text-text-secondary max-w-md font-sans leading-relaxed">
@@ -50,8 +50,8 @@ export const ProjectsSection = () => {
             onClick={() => setActiveFilter(filter)}
             className={`px-4 py-2 rounded-full text-xs font-mono tracking-wider transition-all duration-200 border ${
               activeFilter === filter
-                ? 'bg-text text-bg border-text font-semibold shadow-sm'
-                : 'bg-bg-secondary text-text-secondary border-border hover:border-text-secondary hover:text-text'
+                ? 'bg-accent-blue text-white border-accent-blue font-semibold shadow-sm'
+                : 'bg-bg-secondary text-text-secondary border-border hover:border-accent-blue hover:text-accent-blue'
             }`}
           >
             {filter}

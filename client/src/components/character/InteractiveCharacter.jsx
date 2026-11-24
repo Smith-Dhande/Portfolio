@@ -227,7 +227,7 @@ export const InteractiveCharacter = ({
     >
       {/* Ambient subtle back glow */}
       <div 
-        className="absolute inset-0 rounded-full blur-3xl opacity-25 pointer-events-none transition-all duration-700 bg-gradient-to-tr from-accent/20 to-text-secondary/10 scale-95"
+        className="absolute inset-0 rounded-full blur-3xl opacity-25 pointer-events-none transition-all duration-700 bg-gradient-to-tr from-accent-blue/20 to-text-secondary/10 scale-95"
       />
 
       {/* Main Mascot Stage (837 x 676 aspect ratio) */}

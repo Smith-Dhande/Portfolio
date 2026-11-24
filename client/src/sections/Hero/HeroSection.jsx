@@ -1,7 +1,58 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { InteractiveCharacter } from '../../components/character/InteractiveCharacter';
 import { ArrowDown, Code2, Sparkles, MapPin } from 'lucide-react';
+
+const ROTATING_TITLES = [
+  'Full-Stack Developer',
+  'Software Developer',
+  'Security Enthusiast',
+  'Creative Technologist',
+  'Product Creator',
+  'Web Developer',
+  'Problem Solver',
+];
+
+const RotatingTitle = () => {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    // Respect reduced motion preferences
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % ROTATING_TITLES.length);
+    }, 2500);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <span
+      className="font-editorial-impact tracking-wider uppercase block relative overflow-hidden"
+      style={{ height: '1.15em' }}
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={index}
+          initial={{ y: '100%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          exit={{ y: '-100%', opacity: 0 }}
+          transition={{
+            y: { duration: 0.5, ease: [0.33, 1, 0.68, 1] },
+            opacity: { duration: 0.35, ease: 'easeInOut' },
+          }}
+          className="block text-accent-blue"
+          style={{ willChange: 'transform, opacity' }}
+        >
+          {ROTATING_TITLES[index]}.
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+};
 
 export const HeroSection = () => {
   return (
@@ -26,20 +77,12 @@ export const HeroSection = () => {
           transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-7 flex flex-col gap-6"
         >
-          {/* Eyebrow Label */}
-          {/* <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-bg-secondary/70 border border-border w-fit text-xs font-mono text-text-secondary">
-            <Sparkles size={12} className="text-amber-400" />
-            <span>Sumit Vijay Dhande</span>
-          </div> */}
-
           {/* Editorial Headline with Hybrid Typography */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.08] tracking-tight">
             <span className="font-editorial-headline italic block text-text">
-              Sumit Vijay Dhande
+              Sumit Dhande
             </span>
-            <span className="font-editorial-impact tracking-wider uppercase text-text block">
-              Full Stack Developer.
-            </span>
+            <RotatingTitle />
           </h1>
 
           {/* Concise Philosophy Description */}
@@ -50,14 +93,14 @@ export const HeroSection = () => {
           <div className="pt-2 flex flex-wrap items-center gap-4">
             <a
               href="#projects"
-              className="px-6 py-3 rounded-full bg-text text-bg font-mono text-xs font-semibold tracking-wider uppercase hover:opacity-90 transition-opacity flex items-center gap-2 group"
+              className="px-6 py-3 rounded-full bg-accent-blue text-white font-mono text-xs font-semibold tracking-wider uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 flex items-center gap-2 group shadow-md shadow-accent-blue-glow"
             >
               <span>Explore Selected Work</span>
               <span className="group-hover:translate-x-0.5 transition-transform">→</span>
             </a>
             <a
               href="#contact"
-              className="px-6 py-3 rounded-full bg-bg-secondary border border-border text-text font-mono text-xs font-semibold tracking-wider uppercase hover:bg-bg-tertiary transition-colors"
+              className="px-6 py-3 rounded-full bg-bg-secondary border border-accent-blue/40 text-accent-blue font-mono text-xs font-semibold tracking-wider uppercase hover:bg-accent-blue hover:text-white active:scale-[0.97] transition-all duration-200"
             >
               Initiate Collaboration
             </a>
@@ -83,26 +126,26 @@ export const HeroSection = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: 0.4 }}
-        className="pt-6 border-t border-border/40 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-text-secondary"
+        className="pt-6 border-t border-accent-blue/20 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-text-secondary"
       >
         <div className="flex items-center gap-6">
           <div>
-            <span className="text-text font-bold">10+</span> Production & Client Projects
+            <span className="text-accent-blue font-bold">10+</span> Production & Client Projects
           </div>
-          <div className="hidden sm:block text-border">/</div>
+          <div className="hidden sm:block text-accent-blue/30">/</div>
           <div className="hidden sm:block">
-            <span className="text-text font-bold">MERN</span> Stack Specialist
+            <span className="text-accent-blue font-bold">MERN</span> Stack Specialist
           </div>
-          <div className="hidden md:block text-border">/</div>
+          <div className="hidden md:block text-accent-blue/30">/</div>
           <div className="hidden md:block">
-            <span className="text-text font-bold">100/100</span> Lighthouse Audits
+            <span className="text-accent-blue font-bold">100/100</span> Lighthouse Audits
           </div>
         </div>
 
         {/* Scroll Indicator */}
         <a
           href="#marquee"
-          className="flex items-center gap-2 hover:text-text transition-colors group"
+          className="flex items-center gap-2 hover:text-accent-blue transition-colors group"
         >
           <span>Scroll down</span>
           <ArrowDown size={13} className="animate-bounce" />

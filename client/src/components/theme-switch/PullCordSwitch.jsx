@@ -51,6 +51,16 @@ export const PullCordSwitch = () => {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, [isPulling, swayX]);
 
+  // Helper to get the knob's bounding rect for the circular reveal origin
+  const getKnobRect = () => {
+    if (containerRef.current) {
+      // The hanging pull handle (motion.div with role=button) is the visual toggle
+      const knob = containerRef.current.querySelector('[role="button"]');
+      if (knob) return knob.getBoundingClientRect();
+    }
+    return null;
+  };
+
   // Click & Drag / Pull handlers
   const handlePointerDown = (e) => {
     setIsPulling(true);
@@ -71,7 +81,7 @@ export const PullCordSwitch = () => {
     const onPointerUp = () => {
       const currentPull = pullY.get();
       if (currentPull >= TRIGGER_PULL) {
-        toggleTheme();
+        toggleTheme(getKnobRect());
       }
       pullY.set(0);
       setIsPulling(false);
@@ -90,7 +100,7 @@ export const PullCordSwitch = () => {
       e.preventDefault();
       pullY.set(TRIGGER_PULL + 5);
       setTimeout(() => {
-        toggleTheme();
+        toggleTheme(getKnobRect());
         pullY.set(0);
       }, 140);
     }
@@ -154,7 +164,7 @@ export const PullCordSwitch = () => {
         }}
         whileHover={{ scale: 1.12 }}
         whileTap={{ scale: 0.95 }}
-        className="absolute top-2 flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full group"
+        className="absolute top-2 flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue rounded-full group"
       >
         {/* Metal Ferrule Connector */}
         <div className="w-2 h-2 rounded-t-sm bg-text-secondary border-t border-border shadow-inner" />

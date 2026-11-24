@@ -53,10 +53,10 @@ export const Navbar = () => {
             to="/"
             className="flex flex-col justify-center focus:outline-none group select-none"
           >
-            <span className="font-editorial-headline italic text-xl sm:text-2xl text-text group-hover:text-text-secondary transition-colors leading-none tracking-tight">
+            <span className="font-editorial-headline italic text-xl sm:text-2xl text-text group-hover:text-accent-blue transition-colors leading-none tracking-tight">
               Sumit Dhande
             </span>
-            <span className="font-editorial-impact text-[11px] sm:text-xs tracking-wider uppercase text-text-secondary group-hover:text-text transition-colors mt-0.5 leading-none">
+            <span className="font-editorial-impact text-[11px] sm:text-xs tracking-wider uppercase text-accent-blue group-hover:text-accent-blue-hover transition-colors mt-0.5 leading-none">
               Full-Stack Developer
             </span>
           </Link>
@@ -69,7 +69,7 @@ export const Navbar = () => {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className="text-text-secondary hover:text-text transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-text hover:after:w-full after:transition-all after:duration-300"
+                  className="text-text-secondary hover:text-accent-blue transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-accent-blue hover:after:w-full after:transition-all after:duration-300"
                 >
                   {link.name}
                 </a>
@@ -80,7 +80,7 @@ export const Navbar = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl border border-border bg-bg-secondary text-text hover:bg-bg-tertiary transition-colors focus:outline-none"
+              className="md:hidden p-2 rounded-xl border border-border bg-bg-secondary text-text hover:bg-bg-tertiary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -109,10 +109,10 @@ export const Navbar = () => {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className="text-base font-editorial-impact tracking-wider uppercase text-text hover:text-text-secondary py-2 border-b border-border/40 flex items-center justify-between"
+                  className="text-base font-editorial-impact tracking-wider uppercase text-text hover:text-accent-blue py-2 border-b border-border/40 flex items-center justify-between"
                 >
                   <span>{link.name}</span>
-                  <ArrowUpRight size={16} className="text-text-secondary" />
+                  <ArrowUpRight size={16} className="text-accent-blue/60" />
                 </a>
               ))}
               <div className="pt-2 flex items-center justify-between text-xs font-mono text-text-secondary">

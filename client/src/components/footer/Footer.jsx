@@ -12,7 +12,7 @@ export const Footer = () => {
         {/* Left */}
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
           <span className="text-text font-semibold uppercase tracking-wider">
-            © 2026 Sumit Vijay Dhande
+            © 2026 <span className="text-accent-blue">Sumit Vijay Dhande</span>
           </span>
           <span className="hidden sm:inline text-border">•</span>
           <span>Crafted with React, Tailwind & Motion</span>
@@ -27,7 +27,7 @@ export const Footer = () => {
         <button
           type="button"
           onClick={scrollToTop}
-          className="flex items-center gap-1.5 hover:text-text transition-colors p-2 rounded-lg hover:bg-bg-secondary"
+          className="flex items-center gap-1.5 hover:text-accent-blue transition-colors p-2 rounded-lg hover:bg-bg-secondary"
           aria-label="Back to top"
         >
           <span>Back to Top</span>

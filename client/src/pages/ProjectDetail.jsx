@@ -18,7 +18,7 @@ export const ProjectDetail = () => {
       <div className="min-h-screen pt-36 px-4 max-w-4xl mx-auto flex flex-col items-center justify-center text-center">
         <h1 className="text-3xl font-editorial-headline text-text mb-4">Project Not Found</h1>
         <p className="text-text-secondary text-sm mb-6">The requested case study could not be located.</p>
-        <Link to="/" className="px-6 py-2.5 rounded-full bg-text text-bg text-xs font-mono font-semibold">
+        <Link to="/" className="px-6 py-2.5 rounded-full bg-accent-blue text-white text-xs font-mono font-semibold hover:bg-accent-blue-hover transition-colors">
           Return to Portfolio
         </Link>
       </div>
@@ -32,7 +32,7 @@ export const ProjectDetail = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-text-secondary hover:text-text transition-colors p-2 rounded-xl bg-bg-secondary border border-border"
+          className="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-text-secondary hover:text-accent-blue transition-colors p-2 rounded-xl bg-bg-secondary border border-border"
         >
           <ArrowLeft size={14} />
           <span>Back to All Projects</span>
@@ -42,7 +42,7 @@ export const ProjectDetail = () => {
       {/* Header Info */}
       <div className="border-b border-border/80 pb-10 mb-12">
         <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-text-secondary mb-4">
-          <span className="px-3 py-1 rounded-full bg-bg-secondary border border-border">
+          <span className="px-3 py-1 rounded-full bg-accent-blue/10 border border-accent-blue/30 text-accent-blue font-semibold">
             {project.category}
           </span>
           <span>•</span>
@@ -72,7 +72,7 @@ export const ProjectDetail = () => {
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3 rounded-full bg-text text-bg font-mono text-xs font-semibold tracking-wider uppercase flex items-center gap-2 hover:opacity-90 transition-opacity"
+              className="px-6 py-3 rounded-full bg-accent-blue text-white font-mono text-xs font-semibold tracking-wider uppercase flex items-center gap-2 hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 shadow-md shadow-accent-blue-glow"
             >
               <span>Visit Live Website</span>
               <ExternalLink size={14} />
@@ -83,7 +83,7 @@ export const ProjectDetail = () => {
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3 rounded-full bg-bg-secondary border border-border text-text font-mono text-xs font-semibold tracking-wider uppercase flex items-center gap-2 hover:bg-bg-tertiary transition-colors"
+              className="px-6 py-3 rounded-full bg-bg-secondary border border-accent-blue/40 text-accent-blue font-mono text-xs font-semibold tracking-wider uppercase flex items-center gap-2 hover:bg-accent-blue hover:text-white active:scale-[0.97] transition-all duration-200"
             >
               <Github size={14} />
               <span>Source Code on GitHub</span>
@@ -97,7 +97,7 @@ export const ProjectDetail = () => {
         <div className="text-4xl sm:text-6xl md:text-7xl font-editorial-impact text-text/30 uppercase tracking-widest text-center select-none py-12">
           {project.title}
         </div>
-        <div className="absolute top-4 right-4 text-[10px] font-mono px-3 py-1 rounded-full bg-bg/80 border border-border text-text-secondary">
+        <div className="absolute top-4 right-4 text-[10px] font-mono px-3 py-1 rounded-full bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
           ROLE // {project.role}
         </div>
       </div>
@@ -122,7 +122,7 @@ export const ProjectDetail = () => {
             <div className="space-y-3">
               {project.highlights.map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3 p-4 rounded-2xl bg-bg-secondary/40 border border-border/60">
-                  <CheckCircle2 size={16} className="text-accent shrink-0 mt-0.5" />
+                  <CheckCircle2 size={16} className="text-accent-blue shrink-0 mt-0.5" />
                   <span className="text-sm text-text font-sans leading-relaxed">{item}</span>
                 </div>
               ))}
@@ -133,7 +133,7 @@ export const ProjectDetail = () => {
         {/* Right Column: Meta & Technologies (4 Cols) */}
         <div className="md:col-span-4 rounded-3xl bg-bg-secondary/50 border border-border p-6 sm:p-7 space-y-6">
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-text-muted block mb-1">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-accent-blue/60 block mb-1">
               My Role
             </span>
             <div className="text-sm font-semibold text-text">
@@ -142,7 +142,7 @@ export const ProjectDetail = () => {
           </div>
 
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-text-muted block mb-1">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-accent-blue/60 block mb-1">
               Project Status
             </span>
             <div className="text-sm text-text font-mono">
@@ -151,7 +151,7 @@ export const ProjectDetail = () => {
           </div>
 
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-text-muted block mb-2">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-accent-blue/60 block mb-2">
               Technology Stack
             </span>
             <div className="flex flex-wrap gap-2">

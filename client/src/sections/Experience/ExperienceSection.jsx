@@ -9,12 +9,12 @@ export const ExperienceSection = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-16 border-b border-border/80 gap-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-text-secondary mb-3">
+          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-accent-blue mb-3">
             <Briefcase size={13} />
             <span>03 // Timeline & Trajectory</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-editorial-headline font-normal text-text">
-            Experience & milestones.
+            Experience & <span className="text-accent-blue">milestones.</span>
           </h2>
         </div>
         <p className="text-sm text-text-secondary max-w-md font-sans leading-relaxed">
@@ -23,7 +23,7 @@ export const ExperienceSection = () => {
       </div>
 
       {/* Editorial Timeline */}
-      <div className="relative border-l border-border/80 ml-3 sm:ml-6 pl-6 sm:pl-10 space-y-14">
+      <div className="relative border-l border-accent-blue/30 ml-3 sm:ml-6 pl-6 sm:pl-10 space-y-14">
         {experienceData.map((item, index) => (
           <motion.div
             key={item.id}
@@ -34,10 +34,10 @@ export const ExperienceSection = () => {
             className="relative group"
           >
             {/* Timeline Dot Marker */}
-            <div className="absolute -left-[31px] sm:-left-[47px] top-1.5 w-3.5 h-3.5 rounded-full bg-bg border-2 border-text group-hover:scale-125 transition-transform" />
+            <div className="absolute -left-[31px] sm:-left-[47px] top-1.5 w-3.5 h-3.5 rounded-full bg-bg border-2 border-accent-blue group-hover:scale-125 transition-transform" />
 
             {/* Content Container */}
-            <div className="rounded-3xl bg-bg-secondary/40 border border-border p-6 sm:p-8 hover:border-text-secondary/40 transition-colors">
+            <div className="rounded-3xl bg-bg-secondary/40 border border-border p-6 sm:p-8 hover:border-accent-blue/40 transition-colors">
               {/* Meta Row */}
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-3">
@@ -62,7 +62,7 @@ export const ExperienceSection = () => {
               <h3 className="text-2xl sm:text-3xl font-editorial-headline font-normal text-text mb-1">
                 {item.role}
               </h3>
-              <div className="text-sm font-editorial-impact tracking-wider uppercase text-text-secondary mb-4">
+              <div className="text-sm font-editorial-impact tracking-wider uppercase text-accent-blue/70 mb-4">
                 {item.organization}
               </div>
 
@@ -75,7 +75,7 @@ export const ExperienceSection = () => {
               <div className="space-y-2 mb-6">
                 {item.responsibilities.map((resp, rIdx) => (
                   <div key={rIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-text-secondary/90 leading-relaxed font-sans">
-                    <CheckCircle2 size={15} className="text-accent/80 shrink-0 mt-0.5" />
+                    <CheckCircle2 size={15} className="text-accent-blue/80 shrink-0 mt-0.5" />
                     <span>{resp}</span>
                   </div>
                 ))}

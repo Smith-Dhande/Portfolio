@@ -8,12 +8,12 @@ export const ClientsSection = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-12 border-b border-border/80 gap-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-text-secondary mb-3">
+          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-accent-blue mb-3">
             <Handshake size={13} />
             <span>04 // Commercial & Client Collaborations</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-editorial-headline font-normal text-text">
-            Trusted by businesses.
+            <span className="text-accent-blue">Trusted</span> by businesses.
           </h2>
         </div>
         <p className="text-sm text-text-secondary max-w-md font-sans leading-relaxed">
@@ -26,7 +26,7 @@ export const ClientsSection = () => {
         {clientCollaborationsData.map((client) => (
           <div
             key={client.name}
-            className="p-6 rounded-3xl bg-bg-secondary/40 border border-border/80 hover:border-text-secondary/50 transition-all duration-300 flex flex-col justify-between group"
+            className="p-6 rounded-3xl bg-bg-secondary/40 border border-border/80 hover:border-accent-blue/40 transition-all duration-300 flex flex-col justify-between group"
           >
             <div>
               {/* Top Row: Year & Verified Tag */}
@@ -44,7 +44,7 @@ export const ClientsSection = () => {
               </h3>
 
               {/* Category */}
-              <div className="text-xs font-mono tracking-wider uppercase text-text-secondary mb-4">
+              <div className="text-xs font-mono tracking-wider uppercase text-accent-blue/80 mb-4">
                 {client.category}
               </div>
 
@@ -61,7 +61,7 @@ export const ClientsSection = () => {
                   href={client.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-text hover:text-text-secondary transition-colors flex items-center gap-1.5"
+                  className="text-accent-blue hover:text-accent-blue-hover transition-colors flex items-center gap-1.5"
                 >
                   <span>Visit Platform</span>
                   <ExternalLink size={12} />

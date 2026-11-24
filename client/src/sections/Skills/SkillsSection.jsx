@@ -21,12 +21,12 @@ export const SkillsSection = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-12 border-b border-border/80 gap-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-text-secondary mb-3">
+          <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-accent-blue mb-3">
             <Terminal size={13} />
             <span>02 // Capabilities & Stack</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-editorial-headline font-normal text-text">
-            Technical repertoire.
+            Technical <span className="text-accent-blue">repertoire.</span>
           </h2>
         </div>
         <p className="text-sm text-text-secondary max-w-md font-sans leading-relaxed">
@@ -47,13 +47,13 @@ export const SkillsSection = () => {
                 onClick={() => setSelectedCategory(idx)}
                 className={`p-5 rounded-2xl border text-left transition-all duration-300 flex items-center justify-between group ${
                   isSelected
-                    ? 'bg-bg-secondary border-text-secondary/60 shadow-lg'
-                    : 'bg-bg-secondary/40 border-border/60 hover:border-border hover:bg-bg-secondary/80'
+                    ? 'bg-bg-secondary border-accent-blue/60 shadow-lg shadow-accent-blue-glow'
+                    : 'bg-bg-secondary/40 border-border/60 hover:border-accent-blue/40 hover:bg-bg-secondary/80'
                 }`}
               >
                 <div className="flex items-center gap-3.5">
                   <div className={`p-2 rounded-xl transition-colors ${
-                    isSelected ? 'bg-text text-bg' : 'bg-bg text-text-secondary group-hover:text-text'
+                    isSelected ? 'bg-accent-blue text-white' : 'bg-bg text-text-secondary group-hover:text-accent-blue'
                   }`}>
                     {getCategoryIcon(idx)}
                   </div>
@@ -86,7 +86,7 @@ export const SkillsSection = () => {
           </div>
 
           <div className="mb-6">
-            <span className="text-xs font-mono uppercase tracking-widest text-text-secondary block mb-1">
+            <span className="text-xs font-mono uppercase tracking-widest text-accent-blue block mb-1">
               Category Focus
             </span>
             <h3 className="text-2xl sm:text-3xl font-editorial-headline text-text mb-3">
@@ -99,7 +99,7 @@ export const SkillsSection = () => {
 
           {/* Skill Pills Matrix */}
           <div className="pt-6 border-t border-border/60">
-            <span className="text-xs font-mono uppercase tracking-widest text-text-secondary block mb-4">
+            <span className="text-xs font-mono uppercase tracking-widest text-accent-blue/70 block mb-4">
               Technologies & Frameworks
             </span>
             <div className="flex flex-wrap gap-2.5">
@@ -108,8 +108,8 @@ export const SkillsSection = () => {
                   key={skill.name}
                   className={`px-4 py-2 rounded-xl border transition-all duration-200 flex items-center gap-2 ${
                     skill.highlight
-                      ? 'bg-bg text-text border-text-secondary/40 shadow-sm'
-                      : 'bg-bg/60 text-text-secondary border-border hover:border-text-secondary/40 hover:text-text'
+                      ? 'bg-bg text-text border-accent-blue/40 shadow-sm shadow-accent-blue-glow'
+                      : 'bg-bg/60 text-text-secondary border-border hover:border-accent-blue/30 hover:text-text'
                   }`}
                 >
                   <span className="text-xs font-medium">{skill.name}</span>
