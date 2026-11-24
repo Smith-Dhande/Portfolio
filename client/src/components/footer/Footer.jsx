@@ -1,0 +1,39 @@
+import React from 'react';
+import { ArrowUp, Heart } from 'lucide-react';
+
+export const Footer = () => {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <footer className="w-full py-12 px-4 md:px-8 border-t border-border/80 bg-bg text-text-secondary text-xs font-mono">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+        {/* Left */}
+        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+          <span className="text-text font-semibold uppercase tracking-wider">
+            © 2026 Sumit Vijay Dhande
+          </span>
+          <span className="hidden sm:inline text-border">•</span>
+          <span>Crafted with React, Tailwind & Motion</span>
+        </div>
+
+        {/* Center / Time Zone */}
+        <div className="flex items-center gap-2 text-text-muted">
+          <span>Amravati, India (IST / UTC+5:30)</span>
+        </div>
+
+        {/* Right / Scroll Top */}
+        <button
+          type="button"
+          onClick={scrollToTop}
+          className="flex items-center gap-1.5 hover:text-text transition-colors p-2 rounded-lg hover:bg-bg-secondary"
+          aria-label="Back to top"
+        >
+          <span>Back to Top</span>
+          <ArrowUp size={14} />
+        </button>
+      </div>
+    </footer>
+  );
+};
