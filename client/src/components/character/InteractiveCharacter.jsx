@@ -16,7 +16,7 @@ import pupilRightImg from '../../assets/mascot/pupil_right.png';
  * 6. Subtle idle breathing micro-movement and autonomous glancing.
  * 7. Clean aesthetic without outer demo boxes or status pills.
  */
-export const InteractiveCharacter = ({ 
+export const InteractiveCharacter = ({
   className = "",
   size = 460,
 }) => {
@@ -218,7 +218,7 @@ export const InteractiveCharacter = ({
   };
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className={`relative inline-flex items-center justify-center select-none cursor-pointer ${className}`}
       style={{ width: `${size}px`, height: `${size * 0.81}px` }}
@@ -226,21 +226,21 @@ export const InteractiveCharacter = ({
       aria-label="Interactive developer mascot. Head and both eyes smoothly follow your cursor."
     >
       {/* Ambient subtle back glow */}
-      <div 
+      <div
         className="absolute inset-0 rounded-full blur-3xl opacity-25 pointer-events-none transition-all duration-700 bg-gradient-to-tr from-accent-blue/20 to-text-secondary/10 scale-95"
       />
 
       {/* Main Mascot Stage (837 x 676 aspect ratio) */}
       <div className="w-full h-full relative overflow-visible flex items-center justify-center">
         <div className="relative w-full h-full" style={{ aspectRatio: '837 / 676' }}>
-          
+
           {/* ==============================================================
               1. STATIONARY BASE: SITTING BODY, LEGS, SHOES & SUIT JACKET
               100% stable, grounded posture.
              ============================================================== */}
-          <img 
-            src={bodyImg} 
-            alt="Sumit Dhande Mascot" 
+          <img
+            src={bodyImg}
+            alt="Sumit Dhande Mascot"
             className="absolute inset-0 w-full h-full object-contain pointer-events-none z-10 drop-shadow-xl"
             loading="eager"
             draggable={false}
@@ -255,7 +255,7 @@ export const InteractiveCharacter = ({
               height: 295 / 676 = 43.64%
               Pivot point: neck top at (59% x, 93% y)
              ============================================================== */}
-          <div 
+          <div
             ref={headRef}
             className="absolute z-20 will-change-transform"
             style={{
@@ -267,9 +267,9 @@ export const InteractiveCharacter = ({
             }}
           >
             {/* Head Silhouette, Hair, Glasses, Sclera (Eye Whites) */}
-            <img 
-              src={headImg} 
-              alt="" 
+            <img
+              src={headImg}
+              alt=""
               className="w-full h-full object-contain pointer-events-none"
               loading="eager"
               draggable={false}
@@ -280,7 +280,7 @@ export const InteractiveCharacter = ({
                 Center in head: (154 / 313) = 49.20%, (106 / 295) = 35.93%
                 Size: 16px / 313 = 5.11% x 5.42%
                ========================================================== */}
-            <div 
+            <div
               className="absolute pointer-events-none overflow-hidden rounded-full"
               style={{
                 left: '46.65%',
@@ -289,17 +289,17 @@ export const InteractiveCharacter = ({
                 height: '5.42%',
               }}
             >
-              <img 
+              <img
                 ref={pupilLeftRef}
-                src={pupilLeftImg} 
-                alt="" 
+                src={pupilLeftImg}
+                alt=""
                 className="w-full h-full object-contain will-change-transform"
                 draggable={false}
               />
             </div>
 
             {/* Left Eyelid Overlay for Organic Blinking */}
-            <div 
+            <div
               ref={eyelidLeftRef}
               className="absolute pointer-events-none rounded-t-sm will-change-transform"
               style={{
@@ -319,7 +319,7 @@ export const InteractiveCharacter = ({
                 Center in head: (206 / 313) = 65.81%, (106 / 295) = 35.93%
                 Size: 16px / 313 = 5.11% x 5.42%
                ========================================================== */}
-            <div 
+            <div
               className="absolute pointer-events-none overflow-hidden rounded-full"
               style={{
                 left: '63.26%',
@@ -328,17 +328,17 @@ export const InteractiveCharacter = ({
                 height: '5.42%',
               }}
             >
-              <img 
+              <img
                 ref={pupilRightRef}
-                src={pupilRightImg} 
-                alt="" 
+                src={pupilRightImg}
+                alt=""
                 className="w-full h-full object-contain will-change-transform"
                 draggable={false}
               />
             </div>
 
             {/* Right Eyelid Overlay for Organic Blinking */}
-            <div 
+            <div
               ref={eyelidRightRef}
               className="absolute pointer-events-none rounded-t-sm will-change-transform"
               style={{
