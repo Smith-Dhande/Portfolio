@@ -208,6 +208,117 @@ html.dark .hero-rail-line {
   border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+/* ─── Physical 3D Book Spread Utilities (Timeline & Trajectory) ─── */
+.book-perspective {
+  perspective: 2200px;
+}
+
+.book-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.book-backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-cloth-cover {
+  background-color: #DCD4C4;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(17, 17, 17, 0.025) 0px,
+      rgba(17, 17, 17, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(17, 17, 17, 0.04) 100%);
+}
+
+html.dark .book-cloth-cover {
+  background-color: #161618;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+.book-paper-left {
+  background-color: #FAF7EF;
+  background-image: linear-gradient(
+    to left,
+    rgba(17, 17, 17, 0.09) 0%,
+    rgba(17, 17, 17, 0.025) 7%,
+    transparent 18%
+  );
+}
+
+.book-paper-right {
+  background-color: #FCF9F2;
+  background-image: linear-gradient(
+    to right,
+    rgba(17, 17, 17, 0.11) 0%,
+    rgba(17, 17, 17, 0.03) 7%,
+    transparent 18%
+  );
+}
+
+html.dark .book-paper-left {
+  background-color: #131316;
+  background-image: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.52) 0%,
+    rgba(0, 0, 0, 0.16) 8%,
+    transparent 20%
+  );
+}
+
+html.dark .book-paper-right {
+  background-color: #151518;
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.56) 0%,
+    rgba(0, 0, 0, 0.18) 8%,
+    transparent 20%
+  );
+}
+
+.book-edge-stack-left {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(17, 17, 17, 0.14) 0px,
+    rgba(17, 17, 17, 0.14) 1px,
+    rgba(250, 247, 239, 0.9) 1px,
+    rgba(250, 247, 239, 0.9) 3px
+  );
+}
+
+.book-edge-stack-right {
+  background-image: repeating-linear-gradient(
+    to left,
+    rgba(17, 17, 17, 0.14) 0px,
+    rgba(17, 17, 17, 0.14) 1px,
+    rgba(252, 249, 242, 0.9) 1px,
+    rgba(252, 249, 242, 0.9) 3px
+  );
+}
+
+html.dark .book-edge-stack-left,
+html.dark .book-edge-stack-right {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.1) 0px,
+    rgba(255, 255, 255, 0.1) 1px,
+    #111113 1px,
+    #111113 3px
+  );
+}
+
 /* Custom editorial typography utilities */
 .font-editorial-headline {
   font-family: var(--font-serif);
