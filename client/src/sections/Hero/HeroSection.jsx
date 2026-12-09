@@ -1,153 +1,303 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { HeroScrubVideo } from '../../components/hero-video/HeroScrubVideo';
-import { ArrowDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { HeroMascotCanvas } from '../../components/hero-mascot/HeroMascotCanvas';
 
-const ROTATING_TITLES = [
-  'Full-Stack Developer',
-  'Software Developer',
-  'Security Enthusiast',
-  'Creative Technologist',
-  'Product Creator',
-  'Web Developer',
-  'Problem Solver',
-];
-
-const RotatingTitle = () => {
-  const [index, setIndex] = useState(0);
+const LiveIstClock = () => {
+  const [timeStr, setTimeStr] = useState(() =>
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date())
+  );
 
   useEffect(() => {
-    // Respect reduced motion preferences
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const formatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
 
     const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % ROTATING_TITLES.length);
-    }, 2500);
+      setTimeStr(formatter.format(new Date()));
+    }, 1000);
+
     return () => clearInterval(interval);
   }, []);
 
-  return (
-    <span
-      className="font-editorial-impact tracking-wider uppercase block relative overflow-hidden"
-      style={{ height: '1.15em' }}
-      aria-live="polite"
-      aria-atomic="true"
-    >
-      <AnimatePresence mode="wait">
-        <motion.span
-          key={index}
-          initial={{ y: '100%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
-          exit={{ y: '-100%', opacity: 0 }}
-          transition={{
-            y: { duration: 0.5, ease: [0.33, 1, 0.68, 1] },
-            opacity: { duration: 0.35, ease: 'easeInOut' },
-          }}
-          className="block text-accent-blue"
-          style={{ willChange: 'transform, opacity' }}
-        >
-          {ROTATING_TITLES[index]}.
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
+  return <span className="tabular-nums text-text">{timeStr} IST</span>;
 };
 
 export const HeroSection = () => {
+  const heroRef = useRef(null);
+  const firstNameRef = useRef(null);
+  const lastNameRef = useRef(null);
+
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Scroll-linked depth recession on the giant masthead as the user enters the Marquee
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const mastheadScrollY = useTransform(scrollYProgress, [0, 1], [0, 72]);
+  const mastheadScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
+  const mastheadOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.28]);
+
+  // On-demand 60fps cursor depth parallax (sleeps at 0% CPU once settled)
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    let targetX = 0;
+    let targetY = 0;
+    let smoothX = 0;
+    let smoothY = 0;
+    let lastTime = performance.now();
+    let rafId = null;
+    let idleTimeoutId = null;
+
+    const animate = (now) => {
+      const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+      lastTime = now;
+      const factor = 1 - Math.exp(-7 * dt);
+
+      const dx = targetX - smoothX;
+      const dy = targetY - smoothY;
+
+      if (Math.abs(dx) > 0.0015 || Math.abs(dy) > 0.0015) {
+        smoothX = Math.max(-1, Math.min(1, smoothX + dx * factor));
+        smoothY = Math.max(-1, Math.min(1, smoothY + dy * factor));
+      } else {
+        smoothX = targetX;
+        smoothY = targetY;
+      }
+
+      if (firstNameRef.current) {
+        firstNameRef.current.style.transform = `translate3d(${(-smoothX * 10).toFixed(2)}px, ${(-smoothY * 5).toFixed(2)}px, 0)`;
+      }
+      if (lastNameRef.current) {
+        lastNameRef.current.style.transform = `translate3d(${(-smoothX * 18).toFixed(2)}px, ${(-smoothY * 8).toFixed(2)}px, 0)`;
+      }
+
+      if (smoothX === targetX && smoothY === targetY) {
+        rafId = null;
+        return;
+      }
+
+      rafId = requestAnimationFrame(animate);
+    };
+
+    const ensureLoop = () => {
+      if (rafId === null) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
+    const scheduleIdleCenter = () => {
+      if (idleTimeoutId) clearTimeout(idleTimeoutId);
+      idleTimeoutId = setTimeout(() => {
+        targetX = 0;
+        targetY = 0;
+        ensureLoop();
+      }, 2000);
+    };
+
+    const onPointerMove = (e) => {
+      targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+      ensureLoop();
+      scheduleIdleCenter();
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (idleTimeoutId) clearTimeout(idleTimeoutId);
+    };
+  }, [prefersReducedMotion]);
+
+  const scrollToSection = (e, selector) => {
+    e.preventDefault();
+    const el = document.querySelector(selector);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <section className="relative min-h-[92vh] flex flex-col justify-between pt-20 md:pt-22 pb-12 px-4 md:px-8 max-w-7xl mx-auto overflow-hidden">
-      {/* Background Subtle Editorial Grid lines */}
-      <div className="absolute inset-0 -z-10 grid grid-cols-2 md:grid-cols-4 pointer-events-none opacity-40">
-        <div className="border-r border-border/20 h-full" />
-        <div className="border-r border-border/20 h-full hidden md:block" />
-        <div className="border-r border-border/20 h-full hidden md:block" />
+    <section
+      ref={heroRef}
+      className="relative w-full min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-0 overflow-hidden bg-bg"
+    >
+      {/* Subtle Architectural Editorial Grid Lines framing the central figure cleanly */}
+      <div className="max-w-7xl mx-auto inset-0 absolute pointer-events-none hidden md:grid md:grid-cols-3 opacity-35 px-4 md:px-8">
+        <div className="border-r border-border/30 h-full" />
+        <div className="border-r border-border/30 h-full" />
         <div className="h-full" />
       </div>
 
-      {/* Top Hero Row: Eyebrow + Status */}
+      {/* Tactile Editorial Paper Grain */}
+      <div className="grain-overlay absolute inset-0 pointer-events-none z-0" />
 
-
-      {/* Main Hero Visual & Typographic Composition */}
-      <div className="my-auto py-8 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left Column: Bold Editorial Headline & Philosophy (7 Cols) */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-7 flex flex-col gap-6"
-        >
-          {/* Editorial Headline with Hybrid Typography */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.08] tracking-tight">
-            <span className="font-editorial-headline italic block text-text">
-              Sumit Dhande
-            </span>
-            <RotatingTitle />
-          </h1>
-
-          {/* Concise Philosophy Description */}
-          <p className="text-base sm:text-lg text-text-secondary max-w-xl font-sans font-normal leading-relaxed">
-            I build purposeful digital experiences that solve real-world problems through thoughtful design and intuitive user experiences.
-          </p>
-          {/* Action Row */}
-          <div className="pt-2 flex flex-wrap items-center gap-4">
-            <a
-              href="#projects"
-              className="px-6 py-3 rounded-full bg-accent-blue text-white font-mono text-xs font-semibold tracking-wider uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 flex items-center gap-2 group shadow-md shadow-accent-blue-glow"
-            >
-              <span>Explore Selected Work</span>
-              <span className="group-hover:translate-x-0.5 transition-transform">→</span>
-            </a>
-            <a
-              href="#contact"
-              className="px-6 py-3 rounded-full bg-bg-secondary border border-accent-blue/40 text-accent-blue font-mono text-xs font-semibold tracking-wider uppercase hover:bg-accent-blue hover:text-white active:scale-[0.97] transition-all duration-200"
-            >
-              Initiate Collaboration
-            </a>
-          </div>
-        </motion.div>
-
-        {/* Right Column: Mouse-scrub Video Visual (5 Cols) */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-5 flex flex-col items-center justify-center relative w-full"
-        >
-          <HeroScrubVideo />
-        </motion.div>
-      </div>
-
-      {/* Bottom Hero Bar: Quick Stats & Scroll Indicator */}
+      {/* Top Cover Marginalia Bar — leaves clear breathing room on the right for the hanging PullCordSwitch */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
-        className="pt-6 border-t border-accent-blue/20 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-text-secondary"
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-20 max-w-7xl mx-auto w-full px-4 md:px-8"
       >
-        <div className="flex items-center gap-6">
-          <div>
-            <span className="text-accent-blue font-bold">10+</span> Production & Client Projects
+        <div className="flex items-center justify-between gap-4 pb-3 border-b border-border/60 pr-14 sm:pr-16 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase text-text-secondary">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <span>Amravati, IN</span>
+            <span className="text-border">·</span>
+            <LiveIstClock />
           </div>
-          <div className="hidden sm:block text-accent-blue/30">/</div>
-          <div className="hidden sm:block">
-            <span className="text-accent-blue font-bold">MERN</span> Stack Specialist
-          </div>
-          <div className="hidden md:block text-accent-blue/30">/</div>
-          <div className="hidden md:block">
-            <span className="text-accent-blue font-bold">100/100</span> Lighthouse Audits
+          <div className="hidden sm:flex items-center gap-3">
+            <span>Issue 2026</span>
+            <span className="text-border">/</span>
+            <span className="text-accent-blue font-semibold">Full-Stack Developer</span>
           </div>
         </div>
-
-        {/* Scroll Indicator */}
-        <a
-          href="#marquee"
-          className="flex items-center gap-2 hover:text-accent-blue transition-colors group"
-        >
-          <span>Scroll down</span>
-          <ArrowDown size={13} className="animate-bounce" />
-        </a>
       </motion.div>
+
+      {/* Magazine Cover Composition Stage */}
+      <div className="relative flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-end">
+        {/* Background Giant Dual-Font Masthead (Sumit / DHANDE) */}
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : {
+                y: mastheadScrollY,
+                scale: mastheadScale,
+                opacity: mastheadOpacity,
+              }
+          }
+          className="relative md:absolute md:inset-x-8 md:top-5 lg:top-7 z-10 pointer-events-none select-none flex flex-col items-center text-center pt-7 md:pt-0"
+        >
+          <div className="w-full">
+            <span
+              ref={firstNameRef}
+              className="block font-editorial-headline italic font-normal text-text text-[20vw] sm:text-[16vw] md:text-[clamp(6.5rem,13vw,11.5rem)] leading-[0.82] tracking-[-0.03em] will-change-transform"
+            >
+              Sumit
+            </span>
+          </div>
+
+          <div className="w-full -mt-1 sm:-mt-2">
+            <span
+              ref={lastNameRef}
+              className="block font-editorial-impact uppercase text-accent-blue text-[24vw] sm:text-[20vw] md:text-[clamp(8.5rem,17.2vw,15.5rem)] leading-[0.84] tracking-[0.02em] will-change-transform"
+            >
+              DHANDE
+            </span>
+          </div>
+        </motion.div>
+
+        {/* Foreground Layer: Grounded Mascot Centerpiece + Asymmetric Cover Margins */}
+        <div className="relative z-20 w-full grid grid-cols-1 md:grid-cols-12 items-end gap-6 md:gap-4 mt-auto">
+          {/* Lower-Left Margin: Grounded Engineering Deckline */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="md:col-span-4 order-2 md:order-1 pb-2 md:pb-8 lg:pb-10 flex flex-col gap-2.5"
+          >
+            <div className="flex items-center gap-2 text-[10px] font-mono tracking-[0.18em] uppercase text-accent-blue font-semibold">
+              <span className="w-4 h-[1px] bg-accent-blue" />
+              <span>Engineer & Builder</span>
+            </div>
+            <p className="text-sm sm:text-[15px] text-text-secondary font-sans leading-relaxed max-w-[290px]">
+              Shipping production MERN web platforms, Electron desktop tools like{' '}
+              <span className="text-text font-medium">BS Code IDE</span>, and{' '}
+              <span className="text-text font-medium">100/100</span> Lighthouse client builds.
+            </p>
+          </motion.div>
+
+          {/* Center Foreground Subject: Seated Directly on the Marquee Baseline */}
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="md:col-span-4 order-1 md:order-2 flex justify-center items-end -mt-10 sm:-mt-14 md:mt-0 border-b border-border/50 md:border-b-0 pb-1 md:pb-0"
+          >
+            <HeroMascotCanvas className="h-[340px] sm:h-[400px] md:h-[min(465px,55vh)] lg:h-[min(525px,60vh)] w-auto" />
+          </motion.div>
+
+          {/* Lower-Right Margin: Minimal Cover Actions & Direct Links */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            className="md:col-span-4 order-3 pb-7 md:pb-8 lg:pb-10 flex flex-col items-start md:items-end gap-4"
+          >
+            <div className="flex flex-wrap items-center md:justify-end gap-3">
+              <a
+                href="#projects"
+                onClick={(e) => scrollToSection(e, '#projects')}
+                className="px-5 py-2.5 rounded-full bg-accent-blue text-white font-mono text-[11px] font-semibold tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-2 group shadow-md shadow-accent-blue-glow"
+              >
+                <span>Selected Work</span>
+                <ArrowDown size={13} className="group-hover:translate-y-0.5 transition-transform" />
+              </a>
+
+              <a
+                href="#contact"
+                onClick={(e) => scrollToSection(e, '#contact')}
+                className="px-5 py-2.5 rounded-full bg-bg-secondary/90 backdrop-blur-sm border border-border text-text font-mono text-[11px] font-semibold tracking-[0.12em] uppercase hover:border-accent-blue hover:text-accent-blue active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 group"
+              >
+                <span>Contact</span>
+                <ArrowUpRight
+                  size={13}
+                  className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                />
+              </a>
+            </div>
+
+            <div className="flex items-center gap-4 text-[11px] font-mono tracking-[0.12em] uppercase text-text-secondary">
+              <a
+                href="https://github.com/Smith-Dhande"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-accent-blue transition-colors inline-flex items-center gap-1"
+              >
+                <span>GitHub</span>
+                <ArrowUpRight size={11} />
+              </a>
+              <span className="text-border">/</span>
+              <a
+                href="https://linkedin.com/in/sumit-dhande"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-accent-blue transition-colors inline-flex items-center gap-1"
+              >
+                <span>LinkedIn</span>
+                <ArrowUpRight size={11} />
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </div>
     </section>
   );
 };

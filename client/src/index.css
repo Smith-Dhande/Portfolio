@@ -153,3 +153,24 @@ html.lenis, html.lenis body {
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
+
+/* Calm seated breathing for hero mascot — GPU-only, anchored to floor */
+@keyframes mascotBreathe {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.0075);
+  }
+}
+
+.animate-mascot-breathe {
+  transform-origin: bottom center;
+  animation: mascotBreathe 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mascot-breathe {
+    animation: none;
+  }
+}

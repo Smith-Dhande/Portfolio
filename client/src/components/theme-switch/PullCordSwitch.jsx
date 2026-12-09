@@ -3,7 +3,7 @@ import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
 
 export const PullCordSwitch = () => {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, setIsPulling: setGlobalPulling, setIsCordHovered } = useTheme();
   const [isHovered, setIsHovered] = useState(false);
   const [isPulling, setIsPulling] = useState(false);
   const [hasTriggered, setHasTriggered] = useState(false);
@@ -64,6 +64,7 @@ export const PullCordSwitch = () => {
   // Click & Drag / Pull handlers
   const handlePointerDown = (e) => {
     setIsPulling(true);
+    setGlobalPulling(true);
     setHasTriggered(false);
     const startY = e.clientY;
 
@@ -85,6 +86,7 @@ export const PullCordSwitch = () => {
       }
       pullY.set(0);
       setIsPulling(false);
+      setGlobalPulling(false);
       setHasTriggered(false);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -155,8 +157,14 @@ export const PullCordSwitch = () => {
         aria-label={`Current theme is ${theme}. Pull cord to switch to ${theme === 'dark' ? 'light' : 'dark'} theme.`}
         onPointerDown={handlePointerDown}
         onKeyDown={handleKeyDown}
-        onHoverStart={() => setIsHovered(true)}
-        onHoverEnd={() => setIsHovered(false)}
+        onHoverStart={() => {
+          setIsHovered(true);
+          setIsCordHovered(true);
+        }}
+        onHoverEnd={() => {
+          setIsHovered(false);
+          setIsCordHovered(false);
+        }}
         style={{
           y: handleY,
           x: smoothSwayX,

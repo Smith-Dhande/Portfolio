@@ -1,0 +1,10 @@
+{
+  "tileWidth": 440,
+  "tileHeight": 644,
+  "cols": 7,
+  "rows": 4,
+  "gazeCount": 25,
+  "blinkOffset": 25,
+  "blinkCount": 3,
+  "centerIndex": 12
+}

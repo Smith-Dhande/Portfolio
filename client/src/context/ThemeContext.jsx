@@ -14,6 +14,7 @@ export const ThemeProvider = ({ children }) => {
   });
 
   const [isPulling, setIsPulling] = useState(false);
+  const [isCordHovered, setIsCordHovered] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
   useEffect(() => {
@@ -91,7 +92,18 @@ export const ThemeProvider = ({ children }) => {
   }, [theme, isTransitioning]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, isPulling, setIsPulling, isTransitioning }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        setTheme,
+        toggleTheme,
+        isPulling,
+        setIsPulling,
+        isCordHovered,
+        setIsCordHovered,
+        isTransitioning,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );
