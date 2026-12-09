@@ -19,7 +19,10 @@ export const ProjectCard = ({
 }) => {
   const scale = useTransform(progress, range, [1, targetScale]);
   const indexLabel = String(index + 1).padStart(2, '0');
-  const surfaceClass = index % 2 === 0 ? 'bg-bg-secondary' : 'bg-bg';
+  const surfaceClass =
+    index % 2 === 0
+      ? 'bg-bg-secondary'
+      : 'bg-[#F8F6F0] dark:bg-[#0D0D0D]';
 
   return (
     <div
@@ -39,7 +42,7 @@ export const ProjectCard = ({
         className={`group rounded-2xl border border-border ${surfaceClass} shadow-[0_14px_34px_-10px_rgba(24,22,18,0.14),0_-6px_18px_rgba(24,22,18,0.05)] dark:shadow-[0_-14px_38px_rgba(0,0,0,0.55)] overflow-hidden transition-colors duration-300`}
       >
         {/* Top Archival Index Strip — stays visible as cards fan above each other */}
-        <div className="px-6 sm:px-8 py-3 border-b border-border/70 flex items-center justify-between gap-4 text-[11px] font-mono uppercase tracking-[0.14em] text-text-secondary relative z-20">
+        <div className="px-6 sm:px-8 py-3 border-b border-border flex items-center justify-between gap-4 text-[11px] font-mono uppercase tracking-[0.14em] text-text-secondary relative z-20">
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-accent-blue font-semibold tabular-nums shrink-0">
               {indexLabel}

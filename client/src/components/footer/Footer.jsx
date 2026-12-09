@@ -7,7 +7,7 @@ export const Footer = () => {
   };
 
   return (
-    <footer className="w-full py-12 px-4 md:px-8 border-t border-border/80 bg-bg text-text-secondary text-xs font-mono">
+    <footer className="w-full py-10 px-4 md:px-8 border-t border-border bg-bg-secondary dark:bg-bg text-text-secondary text-xs font-mono">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
         {/* Left */}
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">

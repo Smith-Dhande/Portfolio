@@ -40,9 +40,9 @@ export const ProjectDetail = () => {
       </div>
 
       {/* Header Info */}
-      <div className="border-b border-border/80 pb-10 mb-12">
+      <div className="border-b border-border pb-10 mb-12">
         <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-text-secondary mb-4">
-          <span className="px-3 py-1 rounded-full bg-accent-blue/10 border border-accent-blue/30 text-accent-blue font-semibold">
+          <span className="px-3 py-1 rounded-full accent-icon-badge font-semibold">
             {project.category}
           </span>
           <span>•</span>
@@ -94,10 +94,10 @@ export const ProjectDetail = () => {
 
       {/* Project Banner Display Canvas */}
       <div className="rounded-3xl bg-bg-secondary border border-border p-8 sm:p-14 mb-14 flex flex-col items-center justify-center relative overflow-hidden shadow-2xl">
-        <div className="text-4xl sm:text-6xl md:text-7xl font-editorial-impact text-text/20 dark:text-text/30 uppercase tracking-widest text-center select-none py-12">
+        <div className="text-4xl sm:text-6xl md:text-7xl font-editorial-impact text-bg-tertiary dark:text-[#252525] uppercase tracking-widest text-center select-none py-12">
           {project.title}
         </div>
-        <div className="absolute top-4 right-4 text-[10px] font-mono px-3 py-1 rounded-full bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
+        <div className="absolute top-4 right-4 text-[10px] font-mono px-3 py-1 rounded-full accent-icon-badge">
           ROLE // {project.role}
         </div>
       </div>
@@ -121,7 +121,7 @@ export const ProjectDetail = () => {
             </h3>
             <div className="space-y-3">
               {project.highlights.map((item, idx) => (
-                <div key={idx} className="flex items-start gap-3 p-4 rounded-2xl bg-bg-secondary/90 dark:bg-bg-secondary/40 border border-border shadow-sm shadow-black/[0.03] dark:shadow-none">
+                <div key={idx} className="flex items-start gap-3 p-4 rounded-2xl bg-bg-secondary border border-border shadow-[0_4px_14px_rgba(17,17,17,0.04)] dark:shadow-none">
                   <CheckCircle2 size={16} className="text-accent-blue shrink-0 mt-0.5" />
                   <span className="text-sm text-text font-sans leading-relaxed">{item}</span>
                 </div>
@@ -131,7 +131,7 @@ export const ProjectDetail = () => {
         </div>
 
         {/* Right Column: Meta & Technologies (4 Cols) */}
-        <div className="md:col-span-4 rounded-3xl bg-bg-secondary/90 dark:bg-bg-secondary/50 border border-border p-6 sm:p-7 space-y-6 shadow-sm shadow-black/[0.04] dark:shadow-none">
+        <div className="md:col-span-4 rounded-3xl bg-bg-secondary border border-border p-6 sm:p-7 space-y-6 shadow-[0_6px_18px_rgba(17,17,17,0.05)] dark:shadow-none">
           <div>
             <span className="text-[11px] font-mono uppercase tracking-widest text-accent-blue block mb-1">
               My Role

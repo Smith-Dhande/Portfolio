@@ -147,12 +147,12 @@ export const HeroSection = () => {
   return (
     <section
       ref={heroRef}
-      className="relative w-full min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-0 overflow-hidden bg-bg"
+      className="relative w-full min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-0 overflow-hidden bg-bg sunlit-hero-wash"
     >
       {/* Subtle Architectural Editorial Grid Lines framing the central figure cleanly */}
-      <div className="max-w-7xl mx-auto inset-0 absolute pointer-events-none hidden md:grid md:grid-cols-3 opacity-55 dark:opacity-35 px-4 md:px-8">
-        <div className="border-r border-border/60 dark:border-border/30 h-full" />
-        <div className="border-r border-border/60 dark:border-border/30 h-full" />
+      <div className="max-w-7xl mx-auto inset-0 absolute pointer-events-none hidden md:grid md:grid-cols-3 px-4 md:px-8">
+        <div className="hero-rail-line h-full" />
+        <div className="hero-rail-line h-full" />
         <div className="h-full" />
       </div>
 
@@ -166,7 +166,7 @@ export const HeroSection = () => {
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-20 max-w-7xl mx-auto w-full px-4 md:px-8"
       >
-        <div className="flex items-center justify-between gap-4 pb-3 border-b border-border/60 pr-14 sm:pr-16 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase text-text-secondary">
+        <div className="flex items-center justify-between gap-4 pb-3 border-b border-border pr-14 sm:pr-16 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase text-text-secondary">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <span>Amravati, IN</span>
             <span className="text-border">·</span>
@@ -216,7 +216,7 @@ export const HeroSection = () => {
 
         {/* Foreground Layer: Grounded Mascot Centerpiece + Asymmetric Cover Margins */}
         <div className="relative z-20 w-full grid grid-cols-1 md:grid-cols-12 items-end gap-6 md:gap-4 mt-auto">
-          {/* Lower-Left Margin: Grounded Engineering Deckline */}
+          {/* Lower-Left Margin: Grounded Engineering Deckline (clean transparent typography — no box) */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -239,7 +239,7 @@ export const HeroSection = () => {
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="md:col-span-4 order-1 md:order-2 flex justify-center items-end -mt-10 sm:-mt-14 md:mt-0 border-b border-border/50 md:border-b-0 pb-1 md:pb-0"
+            className="md:col-span-4 order-1 md:order-2 flex justify-center items-end -mt-10 sm:-mt-14 md:mt-0 border-b border-border md:border-b-0 pb-1 md:pb-0"
           >
             <HeroMascotCanvas className="h-[340px] sm:h-[400px] md:h-[min(465px,55vh)] lg:h-[min(525px,60vh)] w-auto" />
           </motion.div>

@@ -4,9 +4,9 @@ import { Handshake, ExternalLink, ShieldCheck } from 'lucide-react';
 
 export const ClientsSection = () => {
   return (
-    <section id="clients" className="py-24 px-4 md:px-8 max-w-7xl mx-auto border-t border-border/80">
+    <section id="clients" className="py-16 md:py-20 px-4 md:px-8 max-w-7xl mx-auto border-t border-border scroll-mt-20">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-12 border-b border-border/80 gap-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-10 border-b border-border gap-6">
         <div>
           <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-accent-blue mb-3">
             <Handshake size={13} />
@@ -26,13 +26,13 @@ export const ClientsSection = () => {
         {clientCollaborationsData.map((client) => (
           <div
             key={client.name}
-            className="p-6 rounded-3xl bg-bg-secondary/90 dark:bg-bg-secondary/40 border border-border hover:border-accent-blue/50 transition-all duration-300 flex flex-col justify-between group shadow-sm shadow-black/[0.04] dark:shadow-none"
+            className="p-6 rounded-3xl bg-bg-secondary border border-border hover:border-accent-blue transition-all duration-300 flex flex-col justify-between group"
           >
             <div>
               {/* Top Row: Year & Verified Tag */}
               <div className="flex items-center justify-between text-xs font-mono text-text-secondary mb-4">
-                <span>{client.year}</span>
-                <span className="flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium font-mono">
+                <span className="font-semibold text-text">{client.year}</span>
+                <span className="flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold font-mono">
                   <ShieldCheck size={13} />
                   <span>Verified</span>
                 </span>
@@ -55,7 +55,7 @@ export const ClientsSection = () => {
             </div>
 
             {/* Link if live */}
-            <div className="pt-4 border-t border-border/40 flex items-center justify-between text-xs font-mono">
+            <div className="pt-4 border-t border-border flex items-center justify-between text-xs font-mono">
               {client.link ? (
                 <a
                   href={client.link}

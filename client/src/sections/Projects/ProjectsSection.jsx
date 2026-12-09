@@ -40,9 +40,9 @@ export const ProjectsSection = () => {
   const desktopStep = visibleProjects.length <= 6 ? 22 : 12;
 
   return (
-    <section id="projects" className="py-24 px-4 md:px-8 max-w-7xl mx-auto">
+    <section id="projects" className="py-16 md:py-20 px-4 md:px-8 max-w-7xl mx-auto scroll-mt-20">
       {/* Minimal Editorial Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-10 border-b border-border/80 gap-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-10 border-b border-border gap-6">
         <div>
           <div className="flex items-center gap-2.5 text-[11px] font-mono tracking-[0.18em] uppercase text-accent-blue mb-3">
             <span className="w-5 h-[1px] bg-accent-blue" />
@@ -88,7 +88,7 @@ export const ProjectsSection = () => {
                 <span className="relative z-10">{tab.label}</span>
                 <span
                   className={`relative z-10 text-[10px] tabular-nums ${
-                    isActive ? 'text-white/80' : 'text-text-muted'
+                    isActive ? 'text-white' : 'text-text-muted'
                   }`}
                 >
                   {String(tab.count).padStart(2, '0')}

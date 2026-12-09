@@ -49,9 +49,9 @@ export const ContactSection = () => {
   };
 
   return (
-    <section id="contact" className="py-24 px-4 md:px-8 max-w-7xl mx-auto border-t border-border/80">
+    <section id="contact" className="py-16 md:py-20 px-4 md:px-8 max-w-7xl mx-auto border-t border-border scroll-mt-20">
       {/* Main Closing Headline */}
-      <div className="pb-12 mb-12 border-b border-border/80">
+      <div className="pb-10 mb-10 border-b border-border">
         <div className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-accent-blue mb-4">
           <Mail size={13} />
           <span>06 // Let's Connect</span>
@@ -72,10 +72,10 @@ export const ContactSection = () => {
           <div className="space-y-4 pt-2">
             <a
               href="mailto:smithdhande@gmail.com"
-              className="p-5 rounded-2xl bg-bg-secondary/90 dark:bg-bg-secondary/60 border border-border hover:border-accent-blue/50 transition-all duration-300 flex items-center justify-between group shadow-sm shadow-black/[0.03] dark:shadow-none"
+              className="p-5 rounded-2xl bg-bg-secondary border border-border hover:border-accent-blue transition-all duration-300 flex items-center justify-between group"
             >
               <div className="flex items-center gap-3.5">
-                <div className="p-2.5 rounded-xl bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
+                <div className="p-2.5 rounded-xl accent-icon-badge">
                   <Mail size={18} />
                 </div>
                 <div>
@@ -90,10 +90,10 @@ export const ContactSection = () => {
 
             <a
               href="tel:+919823435583"
-              className="p-5 rounded-2xl bg-bg-secondary/90 dark:bg-bg-secondary/60 border border-border hover:border-accent-blue/50 transition-all duration-300 flex items-center justify-between group shadow-sm shadow-black/[0.03] dark:shadow-none"
+              className="p-5 rounded-2xl bg-bg-secondary border border-border hover:border-accent-blue transition-all duration-300 flex items-center justify-between group"
             >
               <div className="flex items-center gap-3.5">
-                <div className="p-2.5 rounded-xl bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
+                <div className="p-2.5 rounded-xl accent-icon-badge">
                   <Phone size={18} />
                 </div>
                 <div>
@@ -106,8 +106,8 @@ export const ContactSection = () => {
               <span className="text-xs font-mono text-text-secondary group-hover:translate-x-1 transition-transform">→</span>
             </a>
 
-            <div className="p-5 rounded-2xl bg-bg-secondary/90 dark:bg-bg-secondary/60 border border-border flex items-center gap-3.5 shadow-sm shadow-black/[0.03] dark:shadow-none">
-              <div className="p-2.5 rounded-xl bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
+            <div className="p-5 rounded-2xl bg-bg-secondary border border-border flex items-center gap-3.5">
+              <div className="p-2.5 rounded-xl accent-icon-badge">
                 <MapPin size={18} />
               </div>
               <div>
@@ -143,8 +143,8 @@ export const ContactSection = () => {
         </div>
 
         {/* Right Column: Contact & Enquiry Form (7 Cols) */}
-        <div className="lg:col-span-7 rounded-3xl bg-bg-secondary/90 dark:bg-bg-secondary/40 border border-border p-8 sm:p-10 backdrop-blur-sm shadow-sm shadow-black/[0.04] dark:shadow-none">
-          <div className="flex items-center justify-between pb-6 mb-6 border-b border-border/60">
+        <div className="lg:col-span-7 rounded-3xl bg-bg-secondary border border-border p-8 sm:p-10">
+          <div className="flex items-center justify-between pb-6 mb-6 border-b border-border">
             <h3 className="text-xl font-editorial-impact tracking-wider uppercase text-text">
               Direct Collaboration Enquiry
             </h3>
@@ -186,7 +186,7 @@ export const ContactSection = () => {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="e.g. Jane Doe"
-                    className={`w-full px-4 py-3 rounded-xl bg-bg border ${
+                    className={`w-full px-4 py-3 rounded-xl bg-[#F4F1EA] dark:bg-bg border ${
                       errors.name ? 'border-red-500' : 'border-border'
                     } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
@@ -205,7 +205,7 @@ export const ContactSection = () => {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="e.g. jane@company.com"
-                    className={`w-full px-4 py-3 rounded-xl bg-bg border ${
+                    className={`w-full px-4 py-3 rounded-xl bg-[#F4F1EA] dark:bg-bg border ${
                       errors.email ? 'border-red-500' : 'border-border'
                     } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
@@ -225,7 +225,7 @@ export const ContactSection = () => {
                   value={formData.subject}
                   onChange={handleChange}
                   placeholder="e.g. Full-Stack E-Commerce Project or Engineering Role"
-                  className="w-full px-4 py-3 rounded-xl bg-bg border border-border text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4F1EA] dark:bg-bg border border-border text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors"
                 />
               </div>
 
@@ -241,7 +241,7 @@ export const ContactSection = () => {
                   value={formData.message}
                   onChange={handleChange}
                   placeholder="Tell me about your project, timeline, deliverables, or team requirements..."
-                  className={`w-full px-4 py-3 rounded-xl bg-bg border ${
+                  className={`w-full px-4 py-3 rounded-xl bg-[#F4F1EA] dark:bg-bg border ${
                     errors.message ? 'border-red-500' : 'border-border'
                   } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors resize-none`}
                 />
