@@ -9,25 +9,25 @@ export default {
     extend: {
       colors: {
         bg: {
-          DEFAULT: 'var(--color-bg)',
-          secondary: 'var(--color-bg-secondary)',
-          tertiary: 'var(--color-bg-tertiary)',
+          DEFAULT: 'rgb(var(--color-bg-rgb) / <alpha-value>)',
+          secondary: 'rgb(var(--color-bg-secondary-rgb) / <alpha-value>)',
+          tertiary: 'rgb(var(--color-bg-tertiary-rgb) / <alpha-value>)',
         },
         text: {
-          DEFAULT: 'var(--color-text)',
-          secondary: 'var(--color-text-secondary)',
-          muted: 'var(--color-text-muted)',
+          DEFAULT: 'rgb(var(--color-text-rgb) / <alpha-value>)',
+          secondary: 'rgb(var(--color-text-secondary-rgb) / <alpha-value>)',
+          muted: 'rgb(var(--color-text-muted-rgb) / <alpha-value>)',
         },
         border: {
-          DEFAULT: 'var(--color-border)',
-          subtle: 'var(--color-border-subtle)',
+          DEFAULT: 'rgb(var(--color-border-rgb) / <alpha-value>)',
+          subtle: 'rgb(var(--color-border-subtle-rgb) / <alpha-value>)',
         },
         accent: {
-          DEFAULT: 'var(--color-accent)',
-          hover: 'var(--color-accent-hover)',
+          DEFAULT: 'rgb(var(--color-accent-rgb) / <alpha-value>)',
+          hover: 'rgb(var(--color-accent-hover-rgb) / <alpha-value>)',
           warm: '#F15A24',
-          blue: 'var(--color-accent-blue)',
-          'blue-hover': 'var(--color-accent-blue-hover)',
+          blue: 'rgb(var(--color-accent-blue-rgb) / <alpha-value>)',
+          'blue-hover': 'rgb(var(--color-accent-blue-hover-rgb) / <alpha-value>)',
           'blue-glow': 'var(--color-accent-blue-glow)',
           'blue-muted': 'var(--color-accent-blue-muted)',
           'blue-subtle': 'var(--color-accent-blue-subtle)',

@@ -145,7 +145,7 @@ export const PullCordSwitch = () => {
           fill="none"
           stroke="currentColor"
           className="text-text-secondary transition-colors duration-300"
-          strokeWidth="1.25"
+          strokeWidth="1.35"
           strokeDasharray={isPulling ? "none" : "2.5, 1.5"}
         />
       </svg>
@@ -182,13 +182,13 @@ export const PullCordSwitch = () => {
           className={`w-3.5 h-6 rounded-b-full rounded-t-sm transition-all duration-300 flex items-center justify-center shadow-md ${
             theme === 'dark' 
               ? 'bg-gradient-to-b from-[#2C2C2C] to-[#161616] border border-[#3A3A3A] group-hover:border-[#F5F3EF]/60 shadow-[0_4px_12px_rgba(0,0,0,0.6)]' 
-              : 'bg-gradient-to-b from-[#EFECE6] to-[#D5D0C5] border border-[#BCB7AB] group-hover:border-[#151515]/60 shadow-[0_4px_10px_rgba(0,0,0,0.15)]'
+              : 'bg-gradient-to-b from-[#FAF8F4] to-[#DCD6CA] border border-[#9E978B] group-hover:border-[#121212] shadow-[0_4px_12px_rgba(18,18,18,0.18)]'
           }`}
         >
           {/* Subtle indicator dot inside handle */}
           <div 
             className={`w-1 h-1 rounded-full transition-colors duration-300 ${
-              theme === 'dark' ? 'bg-amber-400/80 shadow-[0_0_6px_rgba(251,191,36,0.8)]' : 'bg-[#151515]/80'
+              theme === 'dark' ? 'bg-amber-400/80 shadow-[0_0_6px_rgba(251,191,36,0.8)]' : 'bg-[#1D4ED8]'
             }`} 
           />
         </div>
@@ -202,7 +202,7 @@ export const PullCordSwitch = () => {
           } ${
             theme === 'dark' 
               ? 'bg-[#181818] text-[#F5F3EF] border-[#333]' 
-              : 'bg-[#ECEAE4] text-[#151515] border-[#CCC]'
+              : 'bg-[#FAF8F4] text-[#121212] border-[#B8B1A5] shadow-sm'
           }`}
         >
           {isPulling ? (hasTriggered ? 'Release!' : 'Pull...') : (theme === 'dark' ? 'Pull for Light' : 'Pull for Dark')}

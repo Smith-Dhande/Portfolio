@@ -44,8 +44,8 @@ export const Navbar = () => {
         <div
           className={`w-full flex items-center justify-between px-6 py-2.5 sm:py-3 rounded-2xl border transition-all duration-300 ${
             scrolled
-              ? 'bg-bg/85 backdrop-blur-md border-border/70 shadow-lg shadow-black/5'
-              : 'bg-bg/40 backdrop-blur-sm border-border/30'
+              ? 'bg-bg-secondary/90 dark:bg-bg/85 backdrop-blur-md border-border shadow-lg shadow-black/[0.06] dark:shadow-black/25'
+              : 'bg-bg-secondary/75 dark:bg-bg/45 backdrop-blur-sm border-border/80 dark:border-border/40 shadow-sm shadow-black/[0.03] dark:shadow-none'
           }`}
         >
           {/* Brand Name & Title with exact Hero Typography Pairing */}
@@ -102,7 +102,7 @@ export const Navbar = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden mt-2 rounded-2xl bg-bg/95 backdrop-blur-xl border border-border p-6 shadow-2xl flex flex-col gap-4"
+              className="md:hidden mt-2 rounded-2xl bg-bg-secondary/95 dark:bg-bg/95 backdrop-blur-xl border border-border p-6 shadow-2xl flex flex-col gap-4"
             >
               {navLinks.map((link) => (
                 <a

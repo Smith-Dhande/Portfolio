@@ -150,9 +150,9 @@ export const HeroSection = () => {
       className="relative w-full min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-0 overflow-hidden bg-bg"
     >
       {/* Subtle Architectural Editorial Grid Lines framing the central figure cleanly */}
-      <div className="max-w-7xl mx-auto inset-0 absolute pointer-events-none hidden md:grid md:grid-cols-3 opacity-35 px-4 md:px-8">
-        <div className="border-r border-border/30 h-full" />
-        <div className="border-r border-border/30 h-full" />
+      <div className="max-w-7xl mx-auto inset-0 absolute pointer-events-none hidden md:grid md:grid-cols-3 opacity-55 dark:opacity-35 px-4 md:px-8">
+        <div className="border-r border-border/60 dark:border-border/30 h-full" />
+        <div className="border-r border-border/60 dark:border-border/30 h-full" />
         <div className="h-full" />
       </div>
 
@@ -264,7 +264,7 @@ export const HeroSection = () => {
               <a
                 href="#contact"
                 onClick={(e) => scrollToSection(e, '#contact')}
-                className="px-5 py-2.5 rounded-full bg-bg-secondary/90 backdrop-blur-sm border border-border text-text font-mono text-[11px] font-semibold tracking-[0.12em] uppercase hover:border-accent-blue hover:text-accent-blue active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 group"
+                className="px-5 py-2.5 rounded-full bg-bg-secondary border border-border text-text font-mono text-[11px] font-semibold tracking-[0.12em] uppercase hover:border-accent-blue hover:text-accent-blue active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 group shadow-sm shadow-black/[0.04] dark:shadow-none"
               >
                 <span>Contact</span>
                 <ArrowUpRight

@@ -5,18 +5,30 @@
 :root {
   /* Default Dark Theme Tokens — Black, White & Electric Blue */
   --color-bg: #0A0A0A;
+  --color-bg-rgb: 10 10 10;
   --color-bg-secondary: #111111;
+  --color-bg-secondary-rgb: 17 17 17;
   --color-bg-tertiary: #1A1A1A;
+  --color-bg-tertiary-rgb: 26 26 26;
   --color-text: #FFFFFF;
+  --color-text-rgb: 255 255 255;
   --color-text-secondary: #8A8A8A;
+  --color-text-secondary-rgb: 138 138 138;
   --color-text-muted: #555555;
+  --color-text-muted-rgb: 85 85 85;
   --color-border: #252525;
+  --color-border-rgb: 37 37 37;
   --color-border-subtle: #1A1A1A;
+  --color-border-subtle-rgb: 26 26 26;
   --color-accent: #2563FF;
+  --color-accent-rgb: 37 99 255;
   --color-accent-hover: #4580FF;
+  --color-accent-hover-rgb: 69 128 255;
   --color-accent-glow: rgba(37, 99, 255, 0.10);
   --color-accent-blue: #2563FF;
+  --color-accent-blue-rgb: 37 99 255;
   --color-accent-blue-hover: #4580FF;
+  --color-accent-blue-hover-rgb: 69 128 255;
   --color-accent-blue-glow: rgba(37, 99, 255, 0.12);
   --color-accent-blue-muted: rgba(37, 99, 255, 0.70);
   --color-accent-blue-subtle: rgba(37, 99, 255, 0.18);
@@ -28,23 +40,35 @@
 }
 
 html.light {
-  /* Light Theme Tokens */
-  --color-bg: #F5F3EF;
-  --color-bg-secondary: #EBE9E4;
-  --color-bg-tertiary: #E0DDD6;
-  --color-text: #151515;
-  --color-text-secondary: #77736D;
-  --color-text-muted: #9E9A92;
-  --color-border: #D9D6D0;
-  --color-border-subtle: #E8E5DF;
-  --color-accent: #2563FF;
-  --color-accent-hover: #1D4FCC;
-  --color-accent-glow: rgba(37, 99, 255, 0.08);
-  --color-accent-blue: #2563FF;
-  --color-accent-blue-hover: #1D4FCC;
-  --color-accent-blue-glow: rgba(37, 99, 255, 0.08);
-  --color-accent-blue-muted: rgba(37, 99, 255, 0.85);
-  --color-accent-blue-subtle: rgba(37, 99, 255, 0.12);
+  /* Light Theme Tokens — High-Contrast Warm Editorial Paper */
+  --color-bg: #F3EFE7;
+  --color-bg-rgb: 243 239 231;
+  --color-bg-secondary: #FAF8F4;
+  --color-bg-secondary-rgb: 250 248 244;
+  --color-bg-tertiary: #E5E0D5;
+  --color-bg-tertiary-rgb: 229 224 213;
+  --color-text: #121212;
+  --color-text-rgb: 18 18 18;
+  --color-text-secondary: #43403B;
+  --color-text-secondary-rgb: 67 64 59;
+  --color-text-muted: #615C54;
+  --color-text-muted-rgb: 97 92 84;
+  --color-border: #C5BFB3;
+  --color-border-rgb: 197 191 179;
+  --color-border-subtle: #DCD6CA;
+  --color-border-subtle-rgb: 220 214 202;
+  --color-accent: #1D4ED8;
+  --color-accent-rgb: 29 78 216;
+  --color-accent-hover: #1E40AF;
+  --color-accent-hover-rgb: 30 64 175;
+  --color-accent-glow: rgba(29, 78, 216, 0.10);
+  --color-accent-blue: #1D4ED8;
+  --color-accent-blue-rgb: 29 78 216;
+  --color-accent-blue-hover: #1E40AF;
+  --color-accent-blue-hover-rgb: 30 64 175;
+  --color-accent-blue-glow: rgba(29, 78, 216, 0.10);
+  --color-accent-blue-muted: rgba(29, 78, 216, 0.88);
+  --color-accent-blue-subtle: rgba(29, 78, 216, 0.14);
 }
 
 /* Base resets & smooth rendering */
@@ -152,6 +176,15 @@ html.lenis, html.lenis body {
 .mask-fade-x {
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* Hide scrollbars cleanly for horizontal editorial rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Calm seated breathing for hero mascot — GPU-only, anchored to floor */

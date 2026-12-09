@@ -1,140 +1,204 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowUpRight, Github, ExternalLink, Sparkles } from 'lucide-react';
+import { motion, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, Github } from 'lucide-react';
 
-export const ProjectCard = ({ project, index }) => {
-  const isLandscape = project.aspect === 'landscape';
-  const isPortrait = project.aspect === 'portrait';
+/**
+ * Sticky stacking horizontal project card.
+ * Features increased editorial height, a smooth center-merged right-side image
+ * via multi-stop CSS alpha masking, and side-by-side CTAs anchored in the bottom-right corner.
+ */
+export const ProjectCard = ({
+  project,
+  index,
+  total,
+  progress,
+  range,
+  targetScale,
+  prefersReducedMotion,
+  desktopStep,
+}) => {
+  const scale = useTransform(progress, range, [1, targetScale]);
+  const indexLabel = String(index + 1).padStart(2, '0');
+  const surfaceClass = index % 2 === 0 ? 'bg-bg-secondary' : 'bg-bg';
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      className={`group relative rounded-3xl bg-bg-secondary/60 border border-border hover:border-accent-blue/40 transition-all duration-500 overflow-hidden flex flex-col justify-between ${
-        isLandscape ? 'md:col-span-2' : ''
-      }`}
+    <div
+      className="sticky top-[var(--card-top)] lg:top-[var(--card-top-lg)]"
+      style={{
+        '--card-top': `${82 + index * Math.min(desktopStep, 10)}px`,
+        '--card-top-lg': `${88 + index * desktopStep}px`,
+        zIndex: index + 1,
+      }}
     >
-      {/* Top Media / Abstract Editorial Visualizer Canvas */}
-      <div className={`relative w-full overflow-hidden bg-bg-tertiary border-b border-border/60 ${
-        isPortrait ? 'h-64 sm:h-72' : isLandscape ? 'h-56 sm:h-64' : 'h-52 sm:h-60'
-      }`}>
-        {/* Dynamic Editorial Visual Pattern tailored for each project */}
-        <div className="absolute inset-0 p-6 flex flex-col justify-between transition-transform duration-700 group-hover:scale-105">
-          {/* Top Bar inside image */}
-          <div className="flex items-center justify-between text-xs font-mono text-text-secondary z-10">
-            <span className="px-2.5 py-1 rounded-full bg-accent-blue/10 backdrop-blur-md border border-accent-blue/30 text-accent-blue text-[10px] tracking-wider uppercase font-semibold">
-              {project.category}
+      <motion.article
+        style={
+          prefersReducedMotion || index === total - 1
+            ? undefined
+            : { scale, transformOrigin: 'top center' }
+        }
+        className={`group rounded-2xl border border-border ${surfaceClass} shadow-[0_14px_34px_-10px_rgba(24,22,18,0.14),0_-6px_18px_rgba(24,22,18,0.05)] dark:shadow-[0_-14px_38px_rgba(0,0,0,0.55)] overflow-hidden transition-colors duration-300`}
+      >
+        {/* Top Archival Index Strip — stays visible as cards fan above each other */}
+        <div className="px-6 sm:px-8 py-3 border-b border-border/70 flex items-center justify-between gap-4 text-[11px] font-mono uppercase tracking-[0.14em] text-text-secondary relative z-20">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-accent-blue font-semibold tabular-nums shrink-0">
+              {indexLabel}
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-bg/80 backdrop-blur-md border border-border/80 text-[10px] font-mono">
-              {project.year}
-            </span>
+            <span className="text-border shrink-0">—</span>
+            <span className="text-text font-medium truncate">{project.title}</span>
           </div>
 
-          {/* Central Large Graphic Lettermark / Identifier */}
-          <div className="my-auto flex flex-col items-center justify-center opacity-80 group-hover:opacity-100 transition-opacity">
-            <div className="text-4xl sm:text-5xl md:text-6xl font-editorial-impact text-text/20 group-hover:text-text/40 transition-colors uppercase tracking-widest text-center">
-              {project.title}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden sm:inline">{project.category}</span>
+            <span className="hidden sm:inline text-border">·</span>
+            <span className="tabular-nums text-text">{project.year}</span>
+          </div>
+        </div>
+
+        {/* Taller Horizontal Card Stage */}
+        <div className="relative md:min-h-[370px] lg:min-h-[400px] flex flex-col justify-between overflow-hidden">
+          {/* Mobile Top Visual Band (vertical bottom gradient fade into card surface) */}
+          {project.image && (
+            <div className="md:hidden relative w-full h-48 overflow-hidden">
+              <img
+                src={project.image}
+                alt={`${project.title} preview`}
+                loading="eager"
+                decoding="async"
+                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                style={{
+                  maskImage: 'linear-gradient(to bottom, black 38%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 38%, transparent 100%)',
+                }}
+              />
             </div>
-            {project.isFeatured && (
-              <div className="flex items-center gap-1.5 text-xs font-mono text-amber-400 mt-2">
-                <Sparkles size={12} />
-                <span>Featured Project</span>
+          )}
+
+          {/* Desktop Right-Side Image (smooth gradient merge across the middle into card surface) */}
+          {project.image && (
+            <div
+              className="hidden md:block absolute inset-y-0 right-0 w-[68%] lg:w-[66%] pointer-events-none overflow-hidden"
+              style={{
+                maskImage:
+                  'linear-gradient(to right, transparent 0%, transparent 5%, rgba(0,0,0,0.12) 18%, rgba(0,0,0,0.46) 36%, rgba(0,0,0,0.84) 56%, black 80%)',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0%, transparent 5%, rgba(0,0,0,0.12) 18%, rgba(0,0,0,0.46) 36%, rgba(0,0,0,0.84) 56%, black 80%)',
+              }}
+            >
+              <img
+                src={project.image}
+                alt={`${project.title} preview`}
+                loading="eager"
+                decoding="async"
+                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+              {/* Bottom scrim strictly inside the masked image layer so light-mode card surfaces stay clean */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 via-black/20 to-transparent"
+              />
+            </div>
+          )}
+
+          {/* Left Editorial Content Column */}
+          <div className="relative z-20 w-full md:w-[56%] lg:w-[52%] p-6 sm:p-8 lg:p-10 flex-1 flex flex-col justify-between gap-8">
+            <div className="space-y-2.5">
+              <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-accent-blue font-semibold">
+                {project.role}
               </div>
-            )}
+
+              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-editorial-headline font-normal text-text tracking-tight leading-tight">
+                {project.title}
+              </h3>
+            </div>
+
+            {/* Description positioned cleanly at the bottom just above the tech stack */}
+            <div className="space-y-4">
+              <p className="text-sm sm:text-base text-text-secondary font-sans leading-relaxed max-w-md">
+                {project.tagline}
+              </p>
+
+              {/* Tech Stack Pills */}
+              <div className="flex flex-wrap gap-1.5">
+                {project.technologies.slice(0, 5).map((tech) => (
+                  <span
+                    key={tech}
+                    className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-border bg-bg-tertiary text-text-secondary"
+                  >
+                    {tech}
+                  </span>
+                ))}
+                {project.technologies.length > 5 && (
+                  <span className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-border bg-bg-tertiary text-text-muted">
+                    +{project.technologies.length - 5}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
 
-          {/* Bottom Tech Pills inside preview */}
-          <div className="flex flex-wrap gap-1.5 z-10">
-            {project.technologies.slice(0, 3).map((tech) => (
-              <span 
-                key={tech} 
-                className="text-[10px] font-mono px-2 py-0.5 rounded bg-bg/90 backdrop-blur-sm border border-border/60 text-text-secondary"
-              >
-                {tech}
-              </span>
-            ))}
-            {project.technologies.length > 3 && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-bg/90 border border-border/60 text-text-secondary">
-                +{project.technologies.length - 3}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Subtle grid texture overlay */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
-      </div>
-
-      {/* Content Area */}
-      <div className="p-6 sm:p-7 flex flex-col justify-between flex-grow">
-        <div>
-          {/* Status Indicator */}
-          <div className="flex items-center gap-2 mb-3">
-            <span className={`w-2 h-2 rounded-full ${
-              project.status === 'Completed' ? 'bg-emerald-500' :
-              project.status === 'In Production' ? 'bg-accent-blue' :
-              project.status === 'In Development' ? 'bg-amber-500' : 'bg-purple-500'
-            }`} />
-            <span className="text-[11px] font-mono tracking-wider uppercase text-text-secondary">
-              {project.status}
-            </span>
-          </div>
-
-          {/* Title */}
-          <h3 className="text-xl sm:text-2xl font-editorial-headline font-normal text-text group-hover:text-text-secondary transition-colors mb-2">
-            {project.title}
-          </h3>
-
-          {/* Tagline */}
-          <p className="text-sm text-text-secondary leading-relaxed mb-6 font-sans">
-            {project.tagline}
-          </p>
-        </div>
-
-        {/* Bottom Actions Cluster */}
-        <div className="pt-4 border-t border-border/60 flex items-center justify-between gap-3">
-          {/* Case Study Router Link */}
-          <Link
-            to={`/project/${project.id}`}
-            className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider uppercase text-accent-blue font-semibold hover:text-accent-blue-hover transition-colors group/link"
-          >
-            <span>Read Case Study</span>
-            <ArrowUpRight size={14} className="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
-          </Link>
-
-          {/* External Links */}
-          <div className="flex items-center gap-2">
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-xl bg-bg border border-border text-text-secondary hover:text-accent-blue hover:border-accent-blue/50 transition-colors"
-                title="View GitHub Repository"
-                aria-label={`View GitHub repository for ${project.title}`}
-              >
-                <Github size={15} />
-              </a>
-            )}
+          {/* Bottom-Right Corner: Side-by-Side CTAs */}
+          <div className="relative z-20 px-6 pb-6 pt-1 md:p-0 md:absolute md:bottom-7 md:right-8 lg:bottom-9 lg:right-10 flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-xl bg-bg border border-border text-text-secondary hover:text-accent-blue hover:border-accent-blue/50 transition-colors flex items-center gap-1"
-                title="Visit Live Website"
-                aria-label={`Visit live website for ${project.title}`}
+                className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[11px] sm:text-xs font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 sm:gap-2 group/btn shadow-lg shadow-black/25 whitespace-nowrap"
               >
-                <ExternalLink size={15} />
-                <span className="text-[10px] font-mono hidden sm:inline">Live</span>
+                <span>Live Preview</span>
+                <ArrowUpRight
+                  size={14}
+                  className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform"
+                />
               </a>
             )}
+
+            {!project.liveUrl && project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[11px] sm:text-xs font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 sm:gap-2 group/btn shadow-lg shadow-black/25 whitespace-nowrap"
+              >
+                <Github size={14} />
+                <span>Source Code</span>
+                <ArrowUpRight
+                  size={14}
+                  className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform"
+                />
+              </a>
+            )}
+
+            {project.liveUrl && project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} GitHub repository`}
+                className="p-2 sm:p-2.5 rounded-full border border-border bg-bg-secondary dark:bg-bg text-text hover:text-accent-blue hover:border-accent-blue transition-colors shadow-md"
+              >
+                <Github size={14} />
+              </a>
+            )}
+
+            <Link
+              to={`/project/${project.id}`}
+              className={`px-4 py-2 sm:px-5 sm:py-2.5 rounded-full font-mono text-[11px] sm:text-xs font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase transition-all duration-200 inline-flex items-center gap-1.5 group/case shadow-lg shadow-black/20 whitespace-nowrap ${
+                !project.liveUrl && !project.githubUrl
+                  ? 'bg-accent-blue text-white hover:bg-accent-blue-hover'
+                  : 'border border-border bg-bg-secondary dark:bg-bg text-text hover:border-accent-blue hover:text-accent-blue'
+              }`}
+            >
+              <span>Case Study</span>
+              <ArrowUpRight
+                size={14}
+                className="group-hover/case:translate-x-0.5 group-hover/case:-translate-y-0.5 transition-transform"
+              />
+            </Link>
           </div>
         </div>
-      </div>
-    </motion.div>
+      </motion.article>
+    </div>
   );
 };

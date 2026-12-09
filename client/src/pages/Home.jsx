@@ -1,4 +1,3 @@
-import React from 'react';
 import { HeroSection } from '../sections/Hero/HeroSection';
 import { MarqueeSection } from '../sections/Marquee/MarqueeSection';
 import { ProjectsSection } from '../sections/Projects/ProjectsSection';
@@ -11,7 +10,7 @@ import { Footer } from '../components/footer/Footer';
 
 export const Home = () => {
   return (
-    <main className="w-full relative overflow-hidden">
+    <main className="w-full relative overflow-x-clip">
       <HeroSection />
       <MarqueeSection />
       <ProjectsSection />

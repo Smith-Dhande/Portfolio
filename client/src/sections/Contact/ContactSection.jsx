@@ -72,7 +72,7 @@ export const ContactSection = () => {
           <div className="space-y-4 pt-2">
             <a
               href="mailto:smithdhande@gmail.com"
-              className="p-5 rounded-2xl bg-bg-secondary/60 border border-border hover:border-accent-blue/50 transition-all duration-300 flex items-center justify-between group"
+              className="p-5 rounded-2xl bg-bg-secondary/90 dark:bg-bg-secondary/60 border border-border hover:border-accent-blue/50 transition-all duration-300 flex items-center justify-between group shadow-sm shadow-black/[0.03] dark:shadow-none"
             >
               <div className="flex items-center gap-3.5">
                 <div className="p-2.5 rounded-xl bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
@@ -90,7 +90,7 @@ export const ContactSection = () => {
 
             <a
               href="tel:+919823435583"
-              className="p-5 rounded-2xl bg-bg-secondary/60 border border-border hover:border-accent-blue/50 transition-all duration-300 flex items-center justify-between group"
+              className="p-5 rounded-2xl bg-bg-secondary/90 dark:bg-bg-secondary/60 border border-border hover:border-accent-blue/50 transition-all duration-300 flex items-center justify-between group shadow-sm shadow-black/[0.03] dark:shadow-none"
             >
               <div className="flex items-center gap-3.5">
                 <div className="p-2.5 rounded-xl bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
@@ -106,7 +106,7 @@ export const ContactSection = () => {
               <span className="text-xs font-mono text-text-secondary group-hover:translate-x-1 transition-transform">→</span>
             </a>
 
-            <div className="p-5 rounded-2xl bg-bg-secondary/60 border border-border flex items-center gap-3.5">
+            <div className="p-5 rounded-2xl bg-bg-secondary/90 dark:bg-bg-secondary/60 border border-border flex items-center gap-3.5 shadow-sm shadow-black/[0.03] dark:shadow-none">
               <div className="p-2.5 rounded-xl bg-accent-blue/10 border border-accent-blue/30 text-accent-blue">
                 <MapPin size={18} />
               </div>
@@ -143,20 +143,20 @@ export const ContactSection = () => {
         </div>
 
         {/* Right Column: Contact & Enquiry Form (7 Cols) */}
-        <div className="lg:col-span-7 rounded-3xl bg-bg-secondary/40 border border-border p-8 sm:p-10 backdrop-blur-sm">
+        <div className="lg:col-span-7 rounded-3xl bg-bg-secondary/90 dark:bg-bg-secondary/40 border border-border p-8 sm:p-10 backdrop-blur-sm shadow-sm shadow-black/[0.04] dark:shadow-none">
           <div className="flex items-center justify-between pb-6 mb-6 border-b border-border/60">
             <h3 className="text-xl font-editorial-impact tracking-wider uppercase text-text">
               Direct Collaboration Enquiry
             </h3>
-            <span className="text-xs font-mono text-emerald-500 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500 animate-pulse" />
               Replies within 24h
             </span>
           </div>
 
           {status === 'success' ? (
             <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-              <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 flex items-center justify-center">
+              <div className="w-14 h-14 rounded-full bg-emerald-500/15 dark:bg-emerald-500/10 border border-emerald-600/35 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                 <CheckCircle size={28} />
               </div>
               <h4 className="text-2xl font-editorial-headline text-text">Thank You!</h4>
@@ -188,9 +188,9 @@ export const ContactSection = () => {
                     placeholder="e.g. Jane Doe"
                     className={`w-full px-4 py-3 rounded-xl bg-bg border ${
                       errors.name ? 'border-red-500' : 'border-border'
-                    } text-text text-sm focus:outline-none focus:border-accent-blue transition-colors`}
+                    } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
-                  {errors.name && <p className="text-[11px] font-mono text-red-400 mt-1">{errors.name}</p>}
+                  {errors.name && <p className="text-[11px] font-mono text-red-600 dark:text-red-400 mt-1">{errors.name}</p>}
                 </div>
 
                 {/* Email */}
@@ -207,9 +207,9 @@ export const ContactSection = () => {
                     placeholder="e.g. jane@company.com"
                     className={`w-full px-4 py-3 rounded-xl bg-bg border ${
                       errors.email ? 'border-red-500' : 'border-border'
-                    } text-text text-sm focus:outline-none focus:border-accent-blue transition-colors`}
+                    } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
-                  {errors.email && <p className="text-[11px] font-mono text-red-400 mt-1">{errors.email}</p>}
+                  {errors.email && <p className="text-[11px] font-mono text-red-600 dark:text-red-400 mt-1">{errors.email}</p>}
                 </div>
               </div>
 
@@ -225,7 +225,7 @@ export const ContactSection = () => {
                   value={formData.subject}
                   onChange={handleChange}
                   placeholder="e.g. Full-Stack E-Commerce Project or Engineering Role"
-                  className="w-full px-4 py-3 rounded-xl bg-bg border border-border text-text text-sm focus:outline-none focus:border-accent-blue transition-colors"
+                  className="w-full px-4 py-3 rounded-xl bg-bg border border-border text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors"
                 />
               </div>
 
@@ -243,9 +243,9 @@ export const ContactSection = () => {
                   placeholder="Tell me about your project, timeline, deliverables, or team requirements..."
                   className={`w-full px-4 py-3 rounded-xl bg-bg border ${
                     errors.message ? 'border-red-500' : 'border-border'
-                  } text-text text-sm focus:outline-none focus:border-accent-blue transition-colors resize-none`}
+                  } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors resize-none`}
                 />
-                {errors.message && <p className="text-[11px] font-mono text-red-400 mt-1">{errors.message}</p>}
+                {errors.message && <p className="text-[11px] font-mono text-red-600 dark:text-red-400 mt-1">{errors.message}</p>}
               </div>
 
               {/* Submit Button */}

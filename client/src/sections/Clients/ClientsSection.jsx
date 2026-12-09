@@ -26,25 +26,25 @@ export const ClientsSection = () => {
         {clientCollaborationsData.map((client) => (
           <div
             key={client.name}
-            className="p-6 rounded-3xl bg-bg-secondary/40 border border-border/80 hover:border-accent-blue/40 transition-all duration-300 flex flex-col justify-between group"
+            className="p-6 rounded-3xl bg-bg-secondary/90 dark:bg-bg-secondary/40 border border-border hover:border-accent-blue/50 transition-all duration-300 flex flex-col justify-between group shadow-sm shadow-black/[0.04] dark:shadow-none"
           >
             <div>
               {/* Top Row: Year & Verified Tag */}
               <div className="flex items-center justify-between text-xs font-mono text-text-secondary mb-4">
                 <span>{client.year}</span>
-                <span className="flex items-center gap-1 text-[11px] text-emerald-500 font-mono">
+                <span className="flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium font-mono">
                   <ShieldCheck size={13} />
                   <span>Verified</span>
                 </span>
               </div>
 
               {/* Client Title */}
-              <h3 className="text-xl font-editorial-headline text-text group-hover:text-text-secondary transition-colors mb-1">
+              <h3 className="text-xl font-editorial-headline text-text group-hover:text-accent-blue transition-colors mb-1">
                 {client.name}
               </h3>
 
               {/* Category */}
-              <div className="text-xs font-mono tracking-wider uppercase text-accent-blue/80 mb-4">
+              <div className="text-xs font-mono tracking-wider uppercase text-accent-blue mb-4">
                 {client.category}
               </div>
 

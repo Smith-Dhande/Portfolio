@@ -10,6 +10,7 @@ export const projectsData = [
     technologies: ["React.js", "Tailwind CSS", "Node.js", "Express.js", "MongoDB", "REST APIs"],
     liveUrl: "https://trimurtiabhushan.com/",
     githubUrl: null,
+    image: "/projects/trimurti-jewellers.webp",
     aspect: "landscape", // Pinterest layout aspect
     overview: "Led the frontend engineering and full-stack integration for a premier jewellery e-commerce showroom. Engineered product catalogs, dynamic filtering, real-time gold/silver valuation displays, customer cart and wishlist pipelines, coupled with an administrative CMS dashboard.",
     highlights: [
@@ -31,6 +32,7 @@ export const projectsData = [
     technologies: ["Electron", "Monaco Editor", "Ollama (Local AI)", "Node.js", "Git / GitHub API", "Electron Builder"],
     liveUrl: null,
     githubUrl: "https://github.com/Smith-Dhande/B-S-Code",
+    image: "/projects/bs-code-ide.webp",
     aspect: "portrait",
     overview: "Designed and developed an AI-enhanced desktop code editor built on Electron and Microsoft's Monaco Editor. Integrates workspace file management, embedded terminal emulator, Git operations, and privacy-first local AI assistance powered by Ollama.",
     highlights: [
@@ -52,6 +54,7 @@ export const projectsData = [
     technologies: ["React.js", "Tailwind CSS", "Node.js", "Express.js", "MongoDB", "RESTful Services"],
     liveUrl: "https://kediaelectronicmall.com/",
     githubUrl: null,
+    image: "/projects/kedia-mall.webp",
     aspect: "landscape",
     overview: "Developed a full-stack digital storefront and showroom platform for Kedia Electronic Mall. The platform features an extensive product catalog, category-driven search, customer inquiries, shopping bag, and an integrated content management system for inventory tracking.",
     highlights: [
@@ -73,6 +76,7 @@ export const projectsData = [
     technologies: ["React Native", "Node.js", "MongoDB", "AI OCR & NLP", "Express.js"],
     liveUrl: null,
     githubUrl: null,
+    image: "/projects/lifedocs-ai.webp",
     aspect: "portrait",
     overview: "A digital document management platform designed to help citizens organize vital records and automatically extract document requirements for state and central government welfare schemes.",
     highlights: [
@@ -94,6 +98,7 @@ export const projectsData = [
     technologies: ["React.js", "Node.js", "Express.js", "MongoDB", "JWT Auth", "Tailwind CSS"],
     liveUrl: null,
     githubUrl: null,
+    image: "/projects/asn-media.webp",
     aspect: "square",
     overview: "Engineered a full-stack content and business portal for ASN Media featuring a modular administrative dashboard for homepage sections, service catalogs, media galleries, offer banners, and dynamic SEO management.",
     highlights: [
@@ -115,6 +120,7 @@ export const projectsData = [
     technologies: ["React.js", "Vite", "Tailwind CSS", "Schema.org", "Technical SEO"],
     liveUrl: "https://cdcakola.org/",
     githubUrl: null,
+    image: "/projects/cdc-akola.webp",
     aspect: "landscape",
     overview: "Developed and deployed a high-performance healthcare platform for CDC Akola, focused on clinical accessibility, fast doctor appointment inquiries, patient information, and strict technical SEO.",
     highlights: [
@@ -136,6 +142,7 @@ export const projectsData = [
     technologies: ["React.js", "Tailwind CSS", "Bilingual i18n", "Vite"],
     liveUrl: "https://etender-guru.vercel.app/",
     githubUrl: null,
+    image: "/projects/etender-guru.webp",
     aspect: "landscape",
     overview: "Built a responsive educational web platform offering practical training on GeM (Government e-Marketplace), Mahatenders, and public procurement. Features English and Marathi bilingual support.",
     highlights: [
@@ -157,6 +164,7 @@ export const projectsData = [
     technologies: ["React.js", "Node.js", "Express.js", "MongoDB", "REST APIs"],
     liveUrl: null,
     githubUrl: null,
+    image: "/projects/vdcft-college-cms.webp",
     aspect: "square",
     overview: "Engineered an institutional website and content management portal for VDCFT (Food College), giving academic staff real-time controls over notifications, syllabus downloads, admissions, and faculty rosters.",
     highlights: [
@@ -178,6 +186,7 @@ export const projectsData = [
     technologies: ["React.js", "Tailwind CSS", "Vite", "Responsive Design"],
     liveUrl: "https://shubhyatratourism.com/",
     githubUrl: null,
+    image: "/projects/shubh-yatra.webp",
     aspect: "landscape",
     overview: "Developed a modern travel agency platform featuring custom tour package itineraries, seasonal promotions, itinerary breakdowns, and inquiry forms.",
     highlights: [
@@ -198,6 +207,7 @@ export const projectsData = [
     technologies: ["React.js", "Tailwind CSS", "Vite"],
     liveUrl: "https://yogeshwaricatering.com/",
     githubUrl: null,
+    image: "/projects/yogeshwari-caterings.webp",
     aspect: "square",
     overview: "Constructed a polished online home for Yogeshwari Caterings featuring comprehensive banquet menus, service tiers, visual galleries, and event booking inquiry forms.",
     highlights: [
@@ -218,6 +228,7 @@ export const projectsData = [
     technologies: ["Java", "JSP", "Servlets", "MySQL", "MVC Architecture"],
     liveUrl: null,
     githubUrl: "https://github.com/Smith-Dhande/Rentalnest",
+    image: "/projects/rentalnest.webp",
     aspect: "portrait",
     overview: "Designed a rental listing and booking web app specifically targeting college students and bachelors seeking verified flats and shared rooms near university campuses.",
     highlights: [

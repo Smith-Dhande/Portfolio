@@ -294,7 +294,7 @@ export const HeroMascotCanvas = ({ className = '' }) => {
         } ${
           theme === 'dark'
             ? 'bg-black/85 shadow-[0_0_24px_rgba(37,99,255,0.12)]'
-            : 'bg-[#151515]/15'
+            : 'bg-[#121212]/22'
         }`}
       />
 
