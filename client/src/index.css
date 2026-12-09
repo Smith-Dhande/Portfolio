@@ -367,6 +367,45 @@ html.dark .book-edge-stack-right {
   animation: mascotBreathe 4.8s ease-in-out infinite;
 }
 
+/* Continuous counter-scrolling client strips (hover pauses for easy reading/clicking) */
+@keyframes carouselLtr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes carouselRtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-carousel-ltr {
+  animation: carouselLtr 34s linear infinite;
+}
+
+.animate-carousel-rtl {
+  animation: carouselRtl 38s linear infinite;
+}
+
+.animate-carousel-ltr:hover,
+.animate-carousel-rtl:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-carousel-ltr,
+  .animate-carousel-rtl {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-mascot-breathe {
     animation: none;
