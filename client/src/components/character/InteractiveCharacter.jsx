@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import bodyImg from '../../assets/mascot/body.png';
 import headImg from '../../assets/mascot/head.png';
 import pupilLeftImg from '../../assets/mascot/pupil_left.png';
@@ -21,7 +21,6 @@ export const InteractiveCharacter = ({
   size = 460,
 }) => {
   const containerRef = useRef(null);
-  const [blinkPhase, setBlinkPhase] = useState(0);
 
   // Animation state in ref for 60fps RAF loop
   const animState = useRef({
@@ -33,7 +32,7 @@ export const InteractiveCharacter = ({
     headY: 0,
     headTilt: 0,
     idleTime: 0,
-    lastMouseMoveTime: Date.now(),
+    lastMouseMoveTime: 0,
   });
 
   const headRef = useRef(null);
@@ -57,7 +56,7 @@ export const InteractiveCharacter = ({
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
 
-        let phase = 0;
+        let phase;
         if (progress < 0.45) {
           phase = progress / 0.45;
         } else if (progress < 0.55) {
@@ -65,8 +64,6 @@ export const InteractiveCharacter = ({
         } else {
           phase = 1 - (progress - 0.55) / 0.45;
         }
-
-        setBlinkPhase(phase);
 
         if (eyelidLeftRef.current && eyelidRightRef.current) {
           const transformStr = `scaleY(${phase})`;
@@ -77,7 +74,6 @@ export const InteractiveCharacter = ({
         if (progress < 1) {
           blinkRaf = requestAnimationFrame(stepBlink);
         } else {
-          setBlinkPhase(0);
           const nextInterval = 3200 + Math.random() * 3400;
           blinkTimeout = setTimeout(runBlink, nextInterval);
         }
@@ -96,6 +92,7 @@ export const InteractiveCharacter = ({
 
   // Global mouse tracking and continuous RAF render loop
   useEffect(() => {
+    animState.current.lastMouseMoveTime = Date.now();
     const handleGlobalMouseMove = (e) => {
       if (!containerRef.current) return;
       animState.current.lastMouseMoveTime = Date.now();

@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { projectsData } from '../data/projectsData';
-import { ArrowLeft, ExternalLink, Github, CheckCircle2, Calendar, Layers, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Github, CheckCircle2, Calendar, ShieldCheck } from 'lucide-react';
 import { Footer } from '../components/footer/Footer';
 
 export const ProjectDetail = () => {

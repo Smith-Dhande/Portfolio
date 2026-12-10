@@ -1,5 +1,3 @@
-import React from 'react';
-
 export const MarqueeSection = () => {
   const items = [
     "FULL-STACK DEVELOPMENT",

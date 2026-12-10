@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Mail, Phone, Linkedin, Github, Send, CheckCircle, Sparkles, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { Mail, Phone, Linkedin, Github, Send, CheckCircle, MapPin } from 'lucide-react';
 
 export const ContactSection = () => {
   const [formData, setFormData] = useState({
@@ -185,10 +185,9 @@ export const ContactSection = () => {
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="e.g. Jane Doe"
-                    className={`w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border ${
-                      errors.name ? 'border-red-500' : 'border-border'
-                    } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
+                    placeholder="e.g. Mr. Rahul Sharma"
+                    className={`w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border ${errors.name ? 'border-red-500' : 'border-border'
+                      } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
                   {errors.name && <p className="text-[11px] font-mono text-red-600 dark:text-red-400 mt-1">{errors.name}</p>}
                 </div>
@@ -204,10 +203,9 @@ export const ContactSection = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="e.g. jane@company.com"
-                    className={`w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border ${
-                      errors.email ? 'border-red-500' : 'border-border'
-                    } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
+                    placeholder="e.g. rahul@company.com"
+                    className={`w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border ${errors.email ? 'border-red-500' : 'border-border'
+                      } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
                   {errors.email && <p className="text-[11px] font-mono text-red-600 dark:text-red-400 mt-1">{errors.email}</p>}
                 </div>
@@ -241,9 +239,8 @@ export const ContactSection = () => {
                   value={formData.message}
                   onChange={handleChange}
                   placeholder="Tell me about your project, timeline, deliverables, or team requirements..."
-                  className={`w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border ${
-                    errors.message ? 'border-red-500' : 'border-border'
-                  } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors resize-none`}
+                  className={`w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border ${errors.message ? 'border-red-500' : 'border-border'
+                    } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors resize-none`}
                 />
                 {errors.message && <p className="text-[11px] font-mono text-red-600 dark:text-red-400 mt-1">{errors.message}</p>}
               </div>

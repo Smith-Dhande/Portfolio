@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { flushSync } from 'react-dom';
 
 const ThemeContext = createContext();
@@ -109,6 +109,8 @@ export const ThemeProvider = ({ children }) => {
   );
 };
 
+// Intentional co-located hook export for ThemeProvider consumers
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {
