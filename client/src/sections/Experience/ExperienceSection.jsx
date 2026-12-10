@@ -7,21 +7,23 @@ import {
   InteractiveBookReader,
 } from '../../components/experience/JourneyBook';
 
-export const ExperienceSection = () => {
-  const scrollTrackRef = useRef(null);
-  const mobileScrollTrackRef = useRef(null);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
+const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (e) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+const jumpToTrack = (trackEl, fraction) => {
+  if (!trackEl) return;
+  const rect = trackEl.getBoundingClientRect();
+  const trackTop = window.scrollY + rect.top;
+  const scrollable = Math.max(trackEl.offsetHeight - window.innerHeight, 1);
+  const destY = trackTop + scrollable * fraction;
+  window.scrollTo({ top: destY, behavior: 'smooth' });
+};
+
+/**
+ * Isolated desktop track wrapper so Framer Motion useScroll only mounts when its ref is rendered.
+ */
+const DesktopExperienceTrack = () => {
+  const scrollTrackRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
     target: scrollTrackRef,
@@ -34,54 +36,80 @@ export const ExperienceSection = () => {
     offset: ['start 0.85', 'start start'],
   });
 
+  const handleJump = useCallback(
+    (fraction) => jumpToTrack(scrollTrackRef.current, fraction),
+    []
+  );
+
+  return (
+    <>
+      <div aria-hidden="true" className="h-[16vh]" />
+      <div ref={scrollTrackRef} className="relative h-[460vh]">
+        <DesktopScrollBook
+          scrollYProgress={scrollYProgress}
+          entranceProgress={entranceProgress}
+          onJumpToTarget={handleJump}
+        />
+      </div>
+    </>
+  );
+};
+
+/**
+ * Isolated mobile track wrapper so useScroll never observes an unmounted or display:none element.
+ */
+const MobileExperienceTrack = () => {
+  const mobileScrollTrackRef = useRef(null);
+
   const { scrollYProgress: mobileScrollProgress } = useScroll({
     target: mobileScrollTrackRef,
     offset: ['start start', 'end end'],
   });
 
-  const jumpToTrack = useCallback((trackEl, fraction) => {
-    if (!trackEl) return;
-    const rect = trackEl.getBoundingClientRect();
-    const trackTop = window.scrollY + rect.top;
-    const scrollable = Math.max(trackEl.offsetHeight - window.innerHeight, 1);
-    const destY = trackTop + scrollable * fraction;
-    window.scrollTo({ top: destY, behavior: 'smooth' });
-  }, []);
+  const handleJump = useCallback(
+    (fraction) => jumpToTrack(mobileScrollTrackRef.current, fraction),
+    []
+  );
+
+  return (
+    <div ref={mobileScrollTrackRef} className="relative h-[360vh]">
+      <MobileScrollBook
+        scrollYProgress={mobileScrollProgress}
+        onJumpToTarget={handleJump}
+      />
+    </div>
+  );
+};
+
+const useMediaQuery = (query, fallback = false) => {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(query).matches : fallback
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = (e) => setMatches(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [query]);
+
+  return matches;
+};
+
+export const ExperienceSection = () => {
+  const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY, false);
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY, true);
 
   return (
     <section
       id="experience"
       className="w-full border-t border-border bg-bg scroll-mt-20 relative"
     >
-      {/* Desktop (>= md): Quiet Blank Breathing Zone + Sticky Spotlight 3D Scroll Book Untouched */}
-      {!prefersReducedMotion && (
-        <>
-          <div aria-hidden="true" className="hidden md:block h-[16vh]" />
-          <div
-            ref={scrollTrackRef}
-            className="hidden md:block relative h-[460vh]"
-          >
-            <DesktopScrollBook
-              scrollYProgress={scrollYProgress}
-              entranceProgress={entranceProgress}
-              onJumpToTarget={(fraction) => jumpToTrack(scrollTrackRef.current, fraction)}
-            />
-          </div>
-        </>
-      )}
+      {/* Desktop (>= md): Quiet Blank Breathing Zone + Sticky Spotlight 3D Scroll Book */}
+      {!prefersReducedMotion && isDesktop && <DesktopExperienceTrack />}
 
       {/* Mobile (< md): Sticky Scroll-Driven Book Flipping One Page at a Time */}
-      {!prefersReducedMotion && (
-        <div
-          ref={mobileScrollTrackRef}
-          className="md:hidden relative h-[360vh]"
-        >
-          <MobileScrollBook
-            scrollYProgress={mobileScrollProgress}
-            onJumpToTarget={(fraction) => jumpToTrack(mobileScrollTrackRef.current, fraction)}
-          />
-        </div>
-      )}
+      {!prefersReducedMotion && !isDesktop && <MobileExperienceTrack />}
 
       {/* Reduced-Motion Fallback */}
       {prefersReducedMotion && (
