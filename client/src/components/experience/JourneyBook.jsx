@@ -540,104 +540,111 @@ export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToT
   );
 };
 
-/**
- * Interactive Single-Spread / Mobile Book Flip Reader (also serves Reduced Motion gracefully).
- */
-export const InteractiveBookReader = () => {
-  const [step, setStep] = useState(0); // 0 = Cover, 1..4 = Chapters
+const MOBILE_SCROLL_TARGETS = [0.04, 0.24, 0.46, 0.68, 0.9];
 
+const BookChapterBodyCard = ({ chapter }) => (
+  <div className="book-cloth-cover rounded-2xl border border-border p-1.5 w-full">
+    <div className="book-paper-right rounded-xl border border-border p-5 sm:p-6 space-y-4">
+      <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-text-muted pb-2.5 border-b border-border">
+        <span className="text-accent-blue font-semibold">
+          Chapter {chapter.roman}
+        </span>
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg-tertiary border border-border text-text font-semibold">
+          <Award size={10} className="text-accent-blue" />
+          <span>{chapter.badge}</span>
+        </span>
+      </div>
+
+      <div>
+        <div className="flex items-center gap-2 text-[11px] font-mono text-text-secondary mb-1.5">
+          <Calendar size={12} className="text-accent-blue" />
+          <span>{chapter.period}</span>
+          <span>&middot;</span>
+          <MapPin size={12} />
+          <span>{chapter.location}</span>
+        </div>
+        <h3 className="text-xl sm:text-2xl font-editorial-headline text-text leading-tight mb-1">
+          {chapter.title}
+        </h3>
+        <div className="text-[11px] font-mono uppercase tracking-wider text-accent-blue font-semibold mb-2.5">
+          {chapter.organization}
+        </div>
+        <p className="text-xs text-text-secondary leading-relaxed font-sans">
+          {chapter.narrative}
+        </p>
+      </div>
+
+      <div className="space-y-2 pt-2.5 border-t border-border">
+        {chapter.takeaways.map((note, idx) => (
+          <div key={note} className="flex items-start gap-2">
+            <span className="text-[10px] font-mono text-accent-blue font-semibold mt-0.5">
+              0{idx + 1}
+            </span>
+            <p className="text-xs text-text leading-relaxed font-sans">{note}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 pt-1">
+        {chapter.stack.map((tech) => (
+          <span
+            key={tech}
+            className="text-[10px] font-mono px-2 py-0.5 rounded bg-bg-tertiary border border-border text-text-secondary"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+/**
+ * Shared mobile/reduced-motion single-page book card + footer controls.
+ */
+const BookSinglePageStage = ({ step, dir, onPrev, onNext, onSelectStep, actionLabel }) => {
   const currentChapter = step > 0 ? STORY_CHAPTERS[step - 1] : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 w-full max-w-md mx-auto">
       <div className="book-perspective w-full">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" custom={dir}>
           {step === 0 ? (
             <motion.div
               key="cover"
-              initial={{ opacity: 0, rotateY: -12 }}
+              initial={{ opacity: 0, rotateY: dir > 0 ? -18 : 18 }}
               animate={{ opacity: 1, rotateY: 0 }}
-              exit={{ opacity: 0, rotateY: 20 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="h-[410px] w-full max-w-md mx-auto"
+              exit={{ opacity: 0, rotateY: dir > 0 ? -36 : 24 }}
+              transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformOrigin: 'left center' }}
+              className="h-[340px] sm:h-[390px] w-full"
             >
-              <BookCoverFront actionLabel="Tap to Open" onOpen={() => setStep(1)} />
+              <BookCoverFront actionLabel={actionLabel} onOpen={() => onSelectStep(1)} />
             </motion.div>
           ) : (
             <motion.div
               key={currentChapter.id}
-              initial={{ opacity: 0, rotateY: 16 }}
+              initial={{ opacity: 0, rotateY: dir > 0 ? 32 : -32 }}
               animate={{ opacity: 1, rotateY: 0 }}
-              exit={{ opacity: 0, rotateY: -16 }}
-              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-              className="book-cloth-cover rounded-2xl border border-border p-1.5"
+              exit={{ opacity: 0, rotateY: dir > 0 ? -32 : 32 }}
+              transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformOrigin: 'left center' }}
             >
-              <div className="book-paper-right rounded-xl border border-border p-6 space-y-5">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-text-muted pb-3 border-b border-border">
-                  <span className="text-accent-blue font-semibold">
-                    Chapter {currentChapter.roman}
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg-tertiary border border-border text-text font-semibold">
-                    <Award size={10} className="text-accent-blue" />
-                    <span>{currentChapter.badge}</span>
-                  </span>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-text-secondary mb-2">
-                    <Calendar size={12} className="text-accent-blue" />
-                    <span>{currentChapter.period}</span>
-                    <span>&middot;</span>
-                    <MapPin size={12} />
-                    <span>{currentChapter.location}</span>
-                  </div>
-                  <h3 className="text-2xl font-editorial-headline text-text leading-tight mb-1">
-                    {currentChapter.title}
-                  </h3>
-                  <div className="text-xs font-mono uppercase tracking-wider text-accent-blue font-semibold mb-3">
-                    {currentChapter.organization}
-                  </div>
-                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-sans">
-                    {currentChapter.narrative}
-                  </p>
-                </div>
-
-                <div className="space-y-2.5 pt-3 border-t border-border">
-                  {currentChapter.takeaways.map((note, idx) => (
-                    <div key={note} className="flex items-start gap-2.5">
-                      <span className="text-[11px] font-mono text-accent-blue font-semibold mt-0.5">
-                        0{idx + 1}
-                      </span>
-                      <p className="text-xs text-text leading-relaxed font-sans">{note}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 pt-2">
-                  {currentChapter.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="text-[11px] font-mono px-2 py-0.5 rounded bg-bg-tertiary border border-border text-text-secondary"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <BookChapterBodyCard chapter={currentChapter} />
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
       {/* Controls */}
-      <div className="flex items-center justify-between gap-2 max-w-md mx-auto">
+      <div className="flex items-center justify-between gap-2 w-full">
         <button
           type="button"
           disabled={step === 0}
-          onClick={() => setStep((s) => Math.max(0, s - 1))}
-          className="px-4 py-2 rounded-full bg-bg-secondary border border-border text-xs font-mono uppercase tracking-wider text-text disabled:opacity-40 inline-flex items-center gap-1"
+          onClick={onPrev}
+          className="px-3.5 py-1.5 rounded-full bg-bg-secondary border border-border text-[11px] font-mono uppercase tracking-wider text-text disabled:opacity-40 inline-flex items-center gap-1"
         >
-          <ChevronLeft size={14} />
+          <ChevronLeft size={13} />
           <span>Prev</span>
         </button>
 
@@ -646,7 +653,7 @@ export const InteractiveBookReader = () => {
             <button
               key={idx}
               type="button"
-              onClick={() => setStep(idx)}
+              onClick={() => onSelectStep(idx)}
               aria-label={idx === 0 ? 'Cover' : `Chapter ${idx}`}
               className={`h-2 rounded-full transition-all ${
                 step === idx ? 'w-6 bg-accent-blue' : 'w-2 bg-border'
@@ -658,13 +665,80 @@ export const InteractiveBookReader = () => {
         <button
           type="button"
           disabled={step === 4}
-          onClick={() => setStep((s) => Math.min(4, s + 1))}
-          className="px-4 py-2 rounded-full bg-bg-secondary border border-border text-xs font-mono uppercase tracking-wider text-text disabled:opacity-40 inline-flex items-center gap-1"
+          onClick={onNext}
+          className="px-3.5 py-1.5 rounded-full bg-bg-secondary border border-border text-[11px] font-mono uppercase tracking-wider text-text disabled:opacity-40 inline-flex items-center gap-1"
         >
           <span>Next</span>
-          <ChevronRight size={14} />
+          <ChevronRight size={13} />
         </button>
       </div>
     </div>
+  );
+};
+
+/**
+ * Mobile Sticky Scroll-Driven Book (< md): flips one page at a time as the user scrolls down.
+ */
+export const MobileScrollBook = ({ scrollYProgress, onJumpToTarget }) => {
+  const [state, setState] = useState({ step: 0, dir: 1 });
+
+  useMotionValueEvent(scrollYProgress, 'change', (p) => {
+    let nextStep = 0;
+    if (p >= 0.78) nextStep = 4;
+    else if (p >= 0.56) nextStep = 3;
+    else if (p >= 0.34) nextStep = 2;
+    else if (p >= 0.14) nextStep = 1;
+
+    setState((prev) =>
+      prev.step === nextStep ? prev : { step: nextStep, dir: nextStep >= prev.step ? 1 : -1 }
+    );
+  });
+
+  const activeLabel =
+    state.step === 0 ? 'Cover' : `Chapter ${STORY_CHAPTERS[state.step - 1].roman}`;
+
+  return (
+    <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between pt-[84px] pb-4 px-4 max-w-md mx-auto">
+      <div className="border-b border-border pb-3">
+        <div className="flex items-center justify-between gap-2 text-[10px] font-mono tracking-[0.16em] uppercase text-accent-blue mb-1">
+          <span>03 // Timeline &amp; Trajectory</span>
+          <span className="text-text-muted">{activeLabel} &middot; Scroll</span>
+        </div>
+        <h2 className="text-2xl font-editorial-headline font-normal text-text leading-tight">
+          My <span className="italic text-accent-blue">journey</span>, page by page.
+        </h2>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center py-2 min-h-0">
+        <BookSinglePageStage
+          step={state.step}
+          dir={state.dir}
+          actionLabel="Scroll to Turn"
+          onPrev={() => onJumpToTarget(MOBILE_SCROLL_TARGETS[Math.max(0, state.step - 1)])}
+          onNext={() => onJumpToTarget(MOBILE_SCROLL_TARGETS[Math.min(4, state.step + 1)])}
+          onSelectStep={(idx) => onJumpToTarget(MOBILE_SCROLL_TARGETS[idx])}
+        />
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Reduced-Motion Static Tap Book Reader fallback.
+ */
+export const InteractiveBookReader = () => {
+  const [state, setState] = useState({ step: 0, dir: 1 });
+
+  return (
+    <BookSinglePageStage
+      step={state.step}
+      dir={state.dir}
+      actionLabel="Tap to Open"
+      onPrev={() => setState((prev) => ({ step: Math.max(0, prev.step - 1), dir: -1 }))}
+      onNext={() => setState((prev) => ({ step: Math.min(4, prev.step + 1), dir: 1 }))}
+      onSelectStep={(idx) =>
+        setState((prev) => ({ step: idx, dir: idx >= prev.step ? 1 : -1 }))
+      }
+    />
   );
 };

@@ -26,8 +26,9 @@ export const ProjectCard = ({
 
   return (
     <div
-      className="sticky top-[var(--card-top)] lg:top-[var(--card-top-lg)]"
+      className="sticky top-[var(--card-top-mobile)] md:top-[var(--card-top)] lg:top-[var(--card-top-lg)]"
       style={{
+        '--card-top-mobile': `${198 + index * 6}px`,
         '--card-top': `${82 + index * Math.min(desktopStep, 10)}px`,
         '--card-top-lg': `${88 + index * desktopStep}px`,
         zIndex: index + 1,
@@ -42,8 +43,8 @@ export const ProjectCard = ({
         className={`group rounded-2xl border border-border ${surfaceClass} shadow-[0_14px_34px_-10px_rgba(24,22,18,0.14),0_-6px_18px_rgba(24,22,18,0.05)] dark:shadow-[0_-14px_38px_rgba(0,0,0,0.55)] overflow-hidden transition-colors duration-300`}
       >
         {/* Top Archival Index Strip — stays visible as cards fan above each other */}
-        <div className="px-6 sm:px-8 py-3 border-b border-border flex items-center justify-between gap-4 text-[11px] font-mono uppercase tracking-[0.14em] text-text-secondary relative z-20">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="px-4 py-2 md:px-6 lg:px-8 md:py-3 border-b border-border flex items-center justify-between gap-4 text-[10px] md:text-[11px] font-mono uppercase tracking-[0.14em] text-text-secondary relative z-20">
+          <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
             <span className="text-accent-blue font-semibold tabular-nums shrink-0">
               {indexLabel}
             </span>
@@ -58,11 +59,11 @@ export const ProjectCard = ({
           </div>
         </div>
 
-        {/* Taller Horizontal Card Stage */}
+        {/* Taller Horizontal Card Stage (desktop untouched; mobile compact so heading stays visible alongside cards) */}
         <div className="relative md:min-h-[370px] lg:min-h-[400px] flex flex-col justify-between overflow-hidden">
-          {/* Mobile Top Visual Band (vertical bottom gradient fade into card surface) */}
+          {/* Mobile Top Visual Band (compact height on mobile) */}
           {project.image && (
-            <div className="md:hidden relative w-full h-48 overflow-hidden">
+            <div className="md:hidden relative w-full h-28 overflow-hidden">
               <img
                 src={project.image}
                 alt={`${project.title} preview`}
@@ -104,35 +105,35 @@ export const ProjectCard = ({
           )}
 
           {/* Left Editorial Content Column */}
-          <div className="relative z-20 w-full md:w-[56%] lg:w-[52%] p-6 sm:p-8 lg:p-10 flex-1 flex flex-col justify-between gap-8">
-            <div className="space-y-2.5">
-              <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-accent-blue font-semibold">
+          <div className="relative z-20 w-full md:w-[56%] lg:w-[52%] p-4 sm:p-5 md:p-8 lg:p-10 flex-1 flex flex-col justify-between gap-3.5 md:gap-8">
+            <div className="space-y-1 md:space-y-2.5">
+              <div className="text-[9px] md:text-[10px] font-mono uppercase tracking-[0.16em] text-accent-blue font-semibold">
                 {project.role}
               </div>
 
-              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-editorial-headline font-normal text-text tracking-tight leading-tight">
+              <h3 className="text-lg sm:text-xl md:text-3xl lg:text-4xl font-editorial-headline font-normal text-text tracking-tight leading-tight">
                 {project.title}
               </h3>
             </div>
 
             {/* Description positioned cleanly at the bottom just above the tech stack */}
-            <div className="space-y-4">
-              <p className="text-sm sm:text-base text-text-secondary font-sans leading-relaxed max-w-md">
+            <div className="space-y-2.5 md:space-y-4">
+              <p className="text-xs sm:text-sm md:text-base text-text-secondary font-sans leading-relaxed max-w-md line-clamp-2 md:line-clamp-none">
                 {project.tagline}
               </p>
 
               {/* Tech Stack Pills */}
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1 md:gap-1.5">
                 {project.technologies.slice(0, 5).map((tech) => (
                   <span
                     key={tech}
-                    className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-border bg-bg-tertiary text-text-secondary"
+                    className="text-[10px] md:text-[11px] font-mono px-2 py-0.5 md:px-2.5 md:py-1 rounded-md border border-border bg-bg-tertiary text-text-secondary"
                   >
                     {tech}
                   </span>
                 ))}
                 {project.technologies.length > 5 && (
-                  <span className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-border bg-bg-tertiary text-text-muted">
+                  <span className="text-[10px] md:text-[11px] font-mono px-2 py-0.5 md:px-2.5 md:py-1 rounded-md border border-border bg-bg-tertiary text-text-muted">
                     +{project.technologies.length - 5}
                   </span>
                 )}
@@ -141,13 +142,13 @@ export const ProjectCard = ({
           </div>
 
           {/* Bottom-Right Corner: Side-by-Side CTAs */}
-          <div className="relative z-20 px-6 pb-6 pt-1 md:p-0 md:absolute md:bottom-7 md:right-8 lg:bottom-9 lg:right-10 flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <div className="relative z-20 px-4 pb-4 pt-0.5 md:p-0 md:absolute md:bottom-7 md:right-8 lg:bottom-9 lg:right-10 flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[11px] sm:text-xs font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 sm:gap-2 group/btn shadow-lg shadow-black/25 whitespace-nowrap"
+                className="px-3.5 py-1.5 md:px-5 md:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[10px] md:text-xs font-semibold tracking-[0.1em] md:tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 md:gap-2 group/btn shadow-lg shadow-black/25 whitespace-nowrap"
               >
                 <span>Live Preview</span>
                 <ArrowUpRight
@@ -162,7 +163,7 @@ export const ProjectCard = ({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[11px] sm:text-xs font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 sm:gap-2 group/btn shadow-lg shadow-black/25 whitespace-nowrap"
+                className="px-3.5 py-1.5 md:px-5 md:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[10px] md:text-xs font-semibold tracking-[0.1em] md:tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 md:gap-2 group/btn shadow-lg shadow-black/25 whitespace-nowrap"
               >
                 <Github size={14} />
                 <span>Source Code</span>
@@ -179,7 +180,7 @@ export const ProjectCard = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${project.title} GitHub repository`}
-                className="p-2 sm:p-2.5 rounded-full border border-border bg-bg-secondary dark:bg-bg text-text hover:text-accent-blue hover:border-accent-blue transition-colors shadow-md"
+                className="p-1.5 md:p-2.5 rounded-full border border-border bg-bg-secondary dark:bg-bg text-text hover:text-accent-blue hover:border-accent-blue transition-colors shadow-md"
               >
                 <Github size={14} />
               </a>
@@ -187,7 +188,7 @@ export const ProjectCard = ({
 
             <Link
               to={`/project/${project.id}`}
-              className={`px-4 py-2 sm:px-5 sm:py-2.5 rounded-full font-mono text-[11px] sm:text-xs font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase transition-all duration-200 inline-flex items-center gap-1.5 group/case shadow-lg shadow-black/20 whitespace-nowrap ${
+              className={`px-3.5 py-1.5 md:px-5 md:py-2.5 rounded-full font-mono text-[10px] md:text-xs font-semibold tracking-[0.1em] md:tracking-[0.12em] uppercase transition-all duration-200 inline-flex items-center gap-1.5 group/case shadow-lg shadow-black/20 whitespace-nowrap ${
                 !project.liveUrl && !project.githubUrl
                   ? 'bg-accent-blue text-white hover:bg-accent-blue-hover'
                   : 'border border-border bg-bg-secondary dark:bg-bg text-text hover:border-accent-blue hover:text-accent-blue'

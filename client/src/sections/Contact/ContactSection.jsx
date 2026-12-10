@@ -61,58 +61,58 @@ export const ContactSection = () => {
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-start">
         {/* Left Column: Direct Contacts & Channels (5 Cols) */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          <p className="text-base text-text-secondary font-sans leading-relaxed">
+        <div className="lg:col-span-5 flex flex-col gap-4 md:gap-6">
+          <p className="text-sm md:text-base text-text-secondary font-sans leading-relaxed">
             I am always interested in discussing new full-stack development contracts, engineering roles, freelance software design, and creative tech collaborations.
           </p>
 
-          {/* Direct Info List */}
-          <div className="space-y-4 pt-2">
+          {/* Direct Info List (compact on mobile, full size on md+) */}
+          <div className="space-y-2.5 md:space-y-4 pt-1 md:pt-2">
             <a
               href="mailto:smithdhande@gmail.com"
-              className="p-5 rounded-2xl bg-bg-secondary border border-border hover:border-accent-blue transition-all duration-300 flex items-center justify-between group"
+              className="p-3 md:p-5 rounded-xl md:rounded-2xl bg-bg-secondary border border-border hover:border-accent-blue transition-all duration-300 flex items-center justify-between group"
             >
-              <div className="flex items-center gap-3.5">
-                <div className="p-2.5 rounded-xl accent-icon-badge">
-                  <Mail size={18} />
+              <div className="flex items-center gap-2.5 md:gap-3.5 min-w-0">
+                <div className="p-1.5 md:p-2.5 rounded-lg md:rounded-xl accent-icon-badge shrink-0">
+                  <Mail className="w-3.5 h-3.5 md:w-[18px] md:h-[18px]" />
                 </div>
-                <div>
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-text-secondary">Email</div>
-                  <div className="text-sm sm:text-base font-semibold text-text group-hover:text-text-secondary transition-colors">
+                <div className="min-w-0">
+                  <div className="text-[9px] md:text-[10px] font-mono uppercase tracking-wider text-text-secondary">Email</div>
+                  <div className="text-xs md:text-base font-semibold text-text group-hover:text-text-secondary transition-colors truncate">
                     smithdhande@gmail.com
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-mono text-text-secondary group-hover:translate-x-1 transition-transform">→</span>
+              <span className="text-xs font-mono text-text-secondary group-hover:translate-x-1 transition-transform shrink-0">→</span>
             </a>
 
             <a
               href="tel:+919823435583"
-              className="p-5 rounded-2xl bg-bg-secondary border border-border hover:border-accent-blue transition-all duration-300 flex items-center justify-between group"
+              className="p-3 md:p-5 rounded-xl md:rounded-2xl bg-bg-secondary border border-border hover:border-accent-blue transition-all duration-300 flex items-center justify-between group"
             >
-              <div className="flex items-center gap-3.5">
-                <div className="p-2.5 rounded-xl accent-icon-badge">
-                  <Phone size={18} />
+              <div className="flex items-center gap-2.5 md:gap-3.5 min-w-0">
+                <div className="p-1.5 md:p-2.5 rounded-lg md:rounded-xl accent-icon-badge shrink-0">
+                  <Phone className="w-3.5 h-3.5 md:w-[18px] md:h-[18px]" />
                 </div>
-                <div>
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-text-secondary">Direct Phone</div>
-                  <div className="text-sm sm:text-base font-semibold text-text group-hover:text-text-secondary transition-colors">
+                <div className="min-w-0">
+                  <div className="text-[9px] md:text-[10px] font-mono uppercase tracking-wider text-text-secondary">Direct Phone</div>
+                  <div className="text-xs md:text-base font-semibold text-text group-hover:text-text-secondary transition-colors">
                     +91 9823435583
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-mono text-text-secondary group-hover:translate-x-1 transition-transform">→</span>
+              <span className="text-xs font-mono text-text-secondary group-hover:translate-x-1 transition-transform shrink-0">→</span>
             </a>
 
-            <div className="p-5 rounded-2xl bg-bg-secondary border border-border flex items-center gap-3.5">
-              <div className="p-2.5 rounded-xl accent-icon-badge">
-                <MapPin size={18} />
+            <div className="p-3 md:p-5 rounded-xl md:rounded-2xl bg-bg-secondary border border-border flex items-center gap-2.5 md:gap-3.5">
+              <div className="p-1.5 md:p-2.5 rounded-lg md:rounded-xl accent-icon-badge shrink-0">
+                <MapPin className="w-3.5 h-3.5 md:w-[18px] md:h-[18px]" />
               </div>
-              <div>
-                <div className="text-[10px] font-mono uppercase tracking-wider text-text-secondary">Location</div>
-                <div className="text-sm font-semibold text-text">
+              <div className="min-w-0">
+                <div className="text-[9px] md:text-[10px] font-mono uppercase tracking-wider text-text-secondary">Location</div>
+                <div className="text-xs md:text-sm font-semibold text-text">
                   Amravati, Maharashtra, India
                 </div>
               </div>
@@ -120,12 +120,12 @@ export const ContactSection = () => {
           </div>
 
           {/* Social Links Matrix */}
-          <div className="pt-4 flex items-center gap-3">
+          <div className="pt-1 md:pt-4 flex items-center gap-2.5 md:gap-3">
             <a
               href="https://github.com/Smith-Dhande"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-accent-blue transition-colors"
+              className="flex-1 py-2.5 md:py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-accent-blue transition-colors"
             >
               <Github size={15} />
               <span>GitHub</span>
@@ -134,7 +134,7 @@ export const ContactSection = () => {
               href="https://linkedin.com/in/sumit-dhande"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-accent-blue transition-colors"
+              className="flex-1 py-2.5 md:py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-accent-blue transition-colors"
             >
               <Linkedin size={15} />
               <span>LinkedIn</span>
@@ -142,13 +142,13 @@ export const ContactSection = () => {
           </div>
         </div>
 
-        {/* Right Column: Contact & Enquiry Form (7 Cols) */}
-        <div className="lg:col-span-7 rounded-3xl bg-bg-secondary border border-border p-8 sm:p-10">
-          <div className="flex items-center justify-between pb-6 mb-6 border-b border-border">
-            <h3 className="text-xl font-editorial-impact tracking-wider uppercase text-text">
+        {/* Right Column: Contact & Enquiry Form (7 Cols — no background card on mobile, full card on md+) */}
+        <div className="lg:col-span-7 p-0 rounded-none bg-transparent border-0 md:rounded-3xl md:bg-bg-secondary md:border md:border-border md:p-8 lg:p-10">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 md:pb-6 md:mb-6 border-b border-border">
+            <h3 className="text-lg md:text-xl font-editorial-impact tracking-wider uppercase text-text">
               Direct Collaboration Enquiry
             </h3>
-            <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1.5">
+            <span className="text-[11px] md:text-xs font-mono text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500 animate-pulse" />
               Replies within 24h
             </span>
@@ -186,7 +186,7 @@ export const ContactSection = () => {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="e.g. Jane Doe"
-                    className={`w-full px-4 py-3 rounded-xl bg-[#F4F1EA] dark:bg-bg border ${
+                    className={`w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border ${
                       errors.name ? 'border-red-500' : 'border-border'
                     } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
@@ -205,7 +205,7 @@ export const ContactSection = () => {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="e.g. jane@company.com"
-                    className={`w-full px-4 py-3 rounded-xl bg-[#F4F1EA] dark:bg-bg border ${
+                    className={`w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border ${
                       errors.email ? 'border-red-500' : 'border-border'
                     } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors`}
                   />
@@ -225,7 +225,7 @@ export const ContactSection = () => {
                   value={formData.subject}
                   onChange={handleChange}
                   placeholder="e.g. Full-Stack E-Commerce Project or Engineering Role"
-                  className="w-full px-4 py-3 rounded-xl bg-[#F4F1EA] dark:bg-bg border border-border text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors"
+                  className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border border-border text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors"
                 />
               </div>
 
@@ -241,7 +241,7 @@ export const ContactSection = () => {
                   value={formData.message}
                   onChange={handleChange}
                   placeholder="Tell me about your project, timeline, deliverables, or team requirements..."
-                  className={`w-full px-4 py-3 rounded-xl bg-[#F4F1EA] dark:bg-bg border ${
+                  className={`w-full px-4 py-3 rounded-xl bg-[#FAF9F6] md:bg-[#F4F1EA] dark:bg-bg border ${
                     errors.message ? 'border-red-500' : 'border-border'
                   } text-text placeholder:text-text-muted text-sm focus:outline-none focus:border-accent-blue transition-colors resize-none`}
                 />

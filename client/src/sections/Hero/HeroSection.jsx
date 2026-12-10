@@ -147,7 +147,7 @@ export const HeroSection = () => {
   return (
     <section
       ref={heroRef}
-      className="relative w-full min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-0 overflow-hidden bg-bg sunlit-hero-wash"
+      className="relative w-full min-h-[100svh] flex flex-col justify-between pt-20 md:pt-28 pb-0 overflow-hidden bg-bg sunlit-hero-wash"
     >
       {/* Subtle Architectural Editorial Grid Lines framing the central figure cleanly */}
       <div className="max-w-7xl mx-auto inset-0 absolute pointer-events-none hidden md:grid md:grid-cols-3 px-4 md:px-8">
@@ -166,7 +166,7 @@ export const HeroSection = () => {
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-20 max-w-7xl mx-auto w-full px-4 md:px-8"
       >
-        <div className="flex items-center justify-between gap-4 pb-3 border-b border-border pr-14 sm:pr-16 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase text-text-secondary">
+        <div className="flex items-center justify-between gap-4 pb-2 md:pb-3 border-b border-border pr-14 sm:pr-16 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase text-text-secondary">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <span>Amravati, IN</span>
             <span className="text-border">·</span>
@@ -181,7 +181,7 @@ export const HeroSection = () => {
       </motion.div>
 
       {/* Magazine Cover Composition Stage */}
-      <div className="relative flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-end">
+      <div className="relative flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-center md:justify-end">
         {/* Background Giant Dual-Font Masthead (Sumit / DHANDE) */}
         <motion.div
           style={
@@ -193,12 +193,12 @@ export const HeroSection = () => {
                 opacity: mastheadOpacity,
               }
           }
-          className="relative md:absolute md:inset-x-8 md:top-5 lg:top-7 z-10 pointer-events-none select-none flex flex-col items-center text-center pt-7 md:pt-0"
+          className="relative md:absolute md:inset-x-8 md:top-5 lg:top-7 z-10 pointer-events-none select-none flex flex-col items-center text-center pt-2 md:pt-0"
         >
           <div className="w-full">
             <span
               ref={firstNameRef}
-              className="block font-editorial-headline italic font-normal text-text text-[20vw] sm:text-[16vw] md:text-[clamp(6.5rem,13vw,11.5rem)] leading-[0.82] tracking-[-0.03em] will-change-transform"
+              className="block font-editorial-headline italic font-normal text-text text-[15.5vw] sm:text-[13vw] md:text-[clamp(6.5rem,13vw,11.5rem)] leading-[0.82] tracking-[-0.03em] will-change-transform"
             >
               Sumit
             </span>
@@ -207,7 +207,7 @@ export const HeroSection = () => {
           <div className="w-full -mt-1 sm:-mt-2">
             <span
               ref={lastNameRef}
-              className="block font-editorial-impact uppercase text-accent-blue text-[24vw] sm:text-[20vw] md:text-[clamp(8.5rem,17.2vw,15.5rem)] leading-[0.84] tracking-[0.02em] will-change-transform"
+              className="block font-editorial-impact uppercase text-accent-blue text-[19vw] sm:text-[16vw] md:text-[clamp(8.5rem,17.2vw,15.5rem)] leading-[0.84] tracking-[0.02em] will-change-transform"
             >
               DHANDE
             </span>
@@ -215,19 +215,19 @@ export const HeroSection = () => {
         </motion.div>
 
         {/* Foreground Layer: Grounded Mascot Centerpiece + Asymmetric Cover Margins */}
-        <div className="relative z-20 w-full grid grid-cols-1 md:grid-cols-12 items-end gap-6 md:gap-4 mt-auto">
+        <div className="relative z-20 w-full grid grid-cols-1 md:grid-cols-12 items-end gap-3.5 md:gap-4 md:mt-auto">
           {/* Lower-Left Margin: Grounded Engineering Deckline (clean transparent typography — no box) */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="md:col-span-4 order-2 md:order-1 pb-2 md:pb-8 lg:pb-10 flex flex-col gap-2.5"
+            className="md:col-span-4 order-2 md:order-1 pb-0 md:pb-8 lg:pb-10 flex flex-col gap-1.5 md:gap-2.5"
           >
             <div className="flex items-center gap-2 text-[10px] font-mono tracking-[0.18em] uppercase text-accent-blue font-semibold">
               <span className="w-4 h-[1px] bg-accent-blue" />
               <span>Engineer & Builder</span>
             </div>
-            <p className="text-sm sm:text-[15px] text-text-secondary font-sans leading-relaxed max-w-[290px]">
+            <p className="text-xs md:text-[15px] text-text-secondary font-sans leading-relaxed max-w-[300px] md:max-w-[290px]">
               Shipping production MERN web platforms, Electron desktop tools like{' '}
               <span className="text-text font-medium">BS Code IDE</span>, and{' '}
               <span className="text-text font-medium">100/100</span> Lighthouse client builds.
@@ -239,9 +239,9 @@ export const HeroSection = () => {
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="md:col-span-4 order-1 md:order-2 flex justify-center items-end -mt-10 sm:-mt-14 md:mt-0 border-b border-border md:border-b-0 pb-1 md:pb-0"
+            className="md:col-span-4 order-1 md:order-2 flex justify-center items-end -mt-5 sm:-mt-7 md:mt-0 border-b border-border md:border-b-0 pb-1 md:pb-0"
           >
-            <HeroMascotCanvas className="h-[340px] sm:h-[400px] md:h-[min(465px,55vh)] lg:h-[min(525px,60vh)] w-auto" />
+            <HeroMascotCanvas className="h-[235px] sm:h-[275px] md:h-[min(465px,55vh)] lg:h-[min(525px,60vh)] w-auto" />
           </motion.div>
 
           {/* Lower-Right Margin: Minimal Cover Actions & Direct Links */}
@@ -249,13 +249,13 @@ export const HeroSection = () => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="md:col-span-4 order-3 pb-7 md:pb-8 lg:pb-10 flex flex-col items-start md:items-end gap-4"
+            className="md:col-span-4 order-3 pb-4 md:pb-8 lg:pb-10 flex flex-col items-start md:items-end gap-2.5 md:gap-4"
           >
-            <div className="flex flex-wrap items-center md:justify-end gap-3">
+            <div className="flex flex-wrap items-center md:justify-end gap-2.5 md:gap-3">
               <a
                 href="#projects"
                 onClick={(e) => scrollToSection(e, '#projects')}
-                className="px-5 py-2.5 rounded-full bg-accent-blue text-white font-mono text-[11px] font-semibold tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-2 group shadow-md shadow-accent-blue-glow"
+                className="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[10px] md:text-[11px] font-semibold tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-2 group shadow-md shadow-accent-blue-glow"
               >
                 <span>Selected Work</span>
                 <ArrowDown size={13} className="group-hover:translate-y-0.5 transition-transform" />
@@ -264,7 +264,7 @@ export const HeroSection = () => {
               <a
                 href="#contact"
                 onClick={(e) => scrollToSection(e, '#contact')}
-                className="px-5 py-2.5 rounded-full bg-bg-secondary border border-border text-text font-mono text-[11px] font-semibold tracking-[0.12em] uppercase hover:border-accent-blue hover:text-accent-blue active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 group shadow-sm shadow-black/[0.04] dark:shadow-none"
+                className="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-bg-secondary border border-border text-text font-mono text-[10px] md:text-[11px] font-semibold tracking-[0.12em] uppercase hover:border-accent-blue hover:text-accent-blue active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 group shadow-sm shadow-black/[0.04] dark:shadow-none"
               >
                 <span>Contact</span>
                 <ArrowUpRight
@@ -274,7 +274,7 @@ export const HeroSection = () => {
               </a>
             </div>
 
-            <div className="flex items-center gap-4 text-[11px] font-mono tracking-[0.12em] uppercase text-text-secondary">
+            <div className="flex items-center gap-4 text-[10px] md:text-[11px] font-mono tracking-[0.12em] uppercase text-text-secondary">
               <a
                 href="https://github.com/Smith-Dhande"
                 target="_blank"

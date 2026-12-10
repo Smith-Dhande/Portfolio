@@ -40,15 +40,15 @@ export const ProjectsSection = () => {
   const desktopStep = visibleProjects.length <= 6 ? 22 : 12;
 
   return (
-    <section id="projects" className="py-16 md:py-20 px-4 md:px-8 max-w-7xl mx-auto scroll-mt-20">
-      {/* Minimal Editorial Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-10 border-b border-border gap-6">
+    <section id="projects" className="py-12 md:py-20 px-4 md:px-8 max-w-7xl mx-auto scroll-mt-20">
+      {/* Minimal Editorial Header — sticky on mobile so heading stays visible with cards while scrolling */}
+      <div className="sticky top-[68px] z-30 bg-bg pb-3.5 pt-2 mb-5 -mx-4 px-4 border-b border-border flex flex-col justify-between gap-3 md:static md:top-auto md:z-auto md:bg-transparent md:pb-8 md:pt-0 md:mb-10 md:mx-0 md:px-0 md:flex-row md:items-end md:gap-6">
         <div>
-          <div className="flex items-center gap-2.5 text-[11px] font-mono tracking-[0.18em] uppercase text-accent-blue mb-3">
-            <span className="w-5 h-[1px] bg-accent-blue" />
+          <div className="flex items-center gap-2 md:gap-2.5 text-[10px] md:text-[11px] font-mono tracking-[0.18em] uppercase text-accent-blue mb-1.5 md:mb-3">
+            <span className="w-4 md:w-5 h-[1px] bg-accent-blue" />
             <span>01 // Selected Work</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-editorial-headline font-normal text-text leading-[1.08]">
+          <h2 className="text-[1.32rem] sm:text-3xl md:text-5xl pr-10 md:pr-0 font-editorial-headline font-normal text-text leading-[1.08]">
             Crafted with <span className="italic text-accent-blue">intent</span> &amp;{' '}
             <span className="italic text-accent-blue">precision.</span>
           </h2>
@@ -56,7 +56,7 @@ export const ProjectsSection = () => {
 
         {/* Simple Curated vs All Work Toggle (clear of hanging PullCordSwitch on desktop) */}
         <div
-          className="inline-flex items-center border border-border rounded-full p-1 bg-bg-secondary self-start md:self-auto md:mr-14"
+          className="inline-flex items-center border border-border rounded-full p-0.5 md:p-1 bg-bg-secondary self-start md:self-auto md:mr-14"
           role="tablist"
           aria-label="Project view scope"
         >
@@ -72,7 +72,7 @@ export const ProjectsSection = () => {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setScope(tab.id)}
-                className={`relative px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-colors flex items-center gap-2 ${
+                className={`relative px-3 py-1 md:px-4 md:py-1.5 rounded-full text-[10px] md:text-xs font-mono uppercase tracking-wider transition-colors flex items-center gap-1.5 md:gap-2 ${
                   isActive
                     ? 'text-white'
                     : 'text-text-secondary hover:text-text'
@@ -87,7 +87,7 @@ export const ProjectsSection = () => {
                 )}
                 <span className="relative z-10">{tab.label}</span>
                 <span
-                  className={`relative z-10 text-[10px] tabular-nums ${
+                  className={`relative z-10 text-[9px] md:text-[10px] tabular-nums ${
                     isActive ? 'text-white' : 'text-text-muted'
                   }`}
                 >
@@ -102,7 +102,7 @@ export const ProjectsSection = () => {
       {/* Sticky Stacking Horizontal Card Deck */}
       <div
         ref={deckRef}
-        className="relative flex flex-col gap-8 sm:gap-10 pb-12"
+        className="relative flex flex-col gap-5 sm:gap-7 md:gap-10 pb-8 md:pb-12"
       >
         {visibleProjects.map((project, idx) => {
           const total = visibleProjects.length;
