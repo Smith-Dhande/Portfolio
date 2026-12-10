@@ -406,6 +406,14 @@ html.dark .book-edge-stack-right {
   }
 }
 
+.about-watermark {
+  color: rgba(17, 17, 17, 0.055);
+}
+
+html.dark .about-watermark {
+  color: rgba(255, 255, 255, 0.035);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-mascot-breathe {
     animation: none;
