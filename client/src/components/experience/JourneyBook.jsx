@@ -263,22 +263,20 @@ const HingedBookLeaf = ({
   leftZ,
   flippedZBias = 0,
 }) => {
+  const mid = (range[0] + range[1]) / 2;
   const rotateY = useTransform(progress, range, [0, -180]);
-  const [isPastMidpoint, setIsPastMidpoint] = useState(false);
+  const [isPastMidpoint, setIsPastMidpoint] = useState(() => progress.get() >= mid);
 
   // Subtle dynamic shadow darkening across the leaf as it passes 90deg perpendicular to viewer
   const curlSheenOpacity = useTransform(
     progress,
-    [range[0], (range[0] + range[1]) / 2, range[1]],
+    [range[0], mid, range[1]],
     [0, 0.24, 0]
   );
 
   useMotionValueEvent(progress, 'change', (latest) => {
-    const mid = (range[0] + range[1]) / 2;
     const past = latest >= mid;
-    if (past !== isPastMidpoint) {
-      setIsPastMidpoint(past);
-    }
+    setIsPastMidpoint((prev) => (prev === past ? prev : past));
   });
 
   return (
@@ -293,7 +291,10 @@ const HingedBookLeaf = ({
     >
       {/* Front Face (visible on Right stack when rotateY > -90deg) */}
       <div
-        className="book-backface-hidden absolute inset-0"
+        aria-hidden={isPastMidpoint}
+        className={`book-backface-hidden absolute inset-0 ${
+          isPastMidpoint ? 'pointer-events-none' : 'pointer-events-auto'
+        }`}
         style={{ transform: 'rotateY(0deg)' }}
       >
         {frontFace}
@@ -306,7 +307,10 @@ const HingedBookLeaf = ({
 
       {/* Back Face (visible on Left stack when rotateY < -90deg) */}
       <div
-        className="book-backface-hidden absolute inset-0"
+        aria-hidden={!isPastMidpoint}
+        className={`book-backface-hidden absolute inset-0 ${
+          isPastMidpoint ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
         style={{ transform: 'rotateY(180deg)' }}
       >
         {backFace}
@@ -320,11 +324,21 @@ const HingedBookLeaf = ({
   );
 };
 
+const getDesktopChapterIndex = (p) => {
+  if (p >= 0.79) return 4;
+  if (p >= 0.57) return 3;
+  if (p >= 0.35) return 2;
+  if (p >= 0.14) return 1;
+  return 0;
+};
+
 /**
  * Desktop Sticky Scroll-Driven 3D Hardcover Book.
  */
 export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToTarget }) => {
-  const [activeIndex, setActiveIndex] = useState(0); // 0 = Cover, 1..4 = Chapters I..IV
+  const [activeIndex, setActiveIndex] = useState(() =>
+    getDesktopChapterIndex(scrollYProgress.get())
+  ); // 0 = Cover, 1..4 = Chapters I..IV
 
   // Smoothly brings the title + closed book into spotlight from a clean blank frame as section scrolls in
   const effectiveEntrance = entranceProgress || scrollYProgress;
@@ -338,12 +352,8 @@ export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToT
 
   // Track active spread index cleanly for bottom navigation pill
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    let idx = 0;
-    if (p >= 0.79) idx = 4;
-    else if (p >= 0.57) idx = 3;
-    else if (p >= 0.35) idx = 2;
-    else if (p >= 0.14) idx = 1;
-    if (idx !== activeIndex) setActiveIndex(idx);
+    const idx = getDesktopChapterIndex(p);
+    setActiveIndex((prev) => (prev === idx ? prev : idx));
   });
 
   const ch1 = STORY_CHAPTERS[0];
@@ -607,7 +617,7 @@ const BookSinglePageStage = ({ step, dir, onPrev, onNext, onSelectStep, actionLa
   return (
     <div className="space-y-4 w-full max-w-md mx-auto">
       <div className="book-perspective w-full">
-        <AnimatePresence mode="wait" custom={dir}>
+        <AnimatePresence mode="wait">
           {step === 0 ? (
             <motion.div
               key="cover"
@@ -674,19 +684,25 @@ const BookSinglePageStage = ({ step, dir, onPrev, onNext, onSelectStep, actionLa
   );
 };
 
+const getMobileStep = (p) => {
+  if (p >= 0.78) return 4;
+  if (p >= 0.56) return 3;
+  if (p >= 0.34) return 2;
+  if (p >= 0.14) return 1;
+  return 0;
+};
+
 /**
  * Mobile Sticky Scroll-Driven Book (< md): flips one page at a time as the user scrolls down.
  */
 export const MobileScrollBook = ({ scrollYProgress, onJumpToTarget }) => {
-  const [state, setState] = useState({ step: 0, dir: 1 });
+  const [state, setState] = useState(() => ({
+    step: getMobileStep(scrollYProgress.get()),
+    dir: 1,
+  }));
 
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    let nextStep = 0;
-    if (p >= 0.78) nextStep = 4;
-    else if (p >= 0.56) nextStep = 3;
-    else if (p >= 0.34) nextStep = 2;
-    else if (p >= 0.14) nextStep = 1;
-
+    const nextStep = getMobileStep(p);
     setState((prev) =>
       prev.step === nextStep ? prev : { step: nextStep, dir: nextStep >= prev.step ? 1 : -1 }
     );
