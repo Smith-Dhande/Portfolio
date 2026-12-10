@@ -390,7 +390,7 @@ export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToT
                 <BookRightPageContent
                   chapter={ch4}
                   canNext={false}
-                  onNext={() => {}}
+                  onNext={() => { }}
                 />
               </div>
             </div>
@@ -524,11 +524,10 @@ export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToT
                 key={label}
                 type="button"
                 onClick={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[idx])}
-                className={`px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider transition-colors ${
-                  isCurrent
-                    ? 'bg-accent-blue text-white font-semibold'
-                    : 'text-text-secondary hover:text-text'
-                }`}
+                className={`px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider transition-colors ${isCurrent
+                  ? 'bg-accent-blue text-white font-semibold'
+                  : 'text-text-secondary hover:text-text'
+                  }`}
               >
                 {label}
               </button>
@@ -655,9 +654,8 @@ const BookSinglePageStage = ({ step, dir, onPrev, onNext, onSelectStep, actionLa
               type="button"
               onClick={() => onSelectStep(idx)}
               aria-label={idx === 0 ? 'Cover' : `Chapter ${idx}`}
-              className={`h-2 rounded-full transition-all ${
-                step === idx ? 'w-6 bg-accent-blue' : 'w-2 bg-border'
-              }`}
+              className={`h-2 rounded-full transition-all ${step === idx ? 'w-6 bg-accent-blue' : 'w-2 bg-border'
+                }`}
             />
           ))}
         </div>
