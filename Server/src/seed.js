@@ -11,9 +11,6 @@ import { JourneyChapter } from './models/JourneyChapter.js';
 import { ClientShowcase } from './models/ClientShowcase.js';
 import { SkillCategory } from './models/SkillCategory.js';
 import { SiteConfig } from './models/SiteConfig.js';
-import { Mail } from './models/Mail.js';
-import { Lead } from './models/Lead.js';
-import { AnalyticsEvent } from './models/AnalyticsEvent.js';
 
 // Import exact existing frontend data so nothing is duplicated or lost
 import { projectsData } from '../../client/src/data/projectsData.js';
@@ -186,78 +183,6 @@ const seed = async () => {
       }))
     );
     console.log(`[Seed] ${skillsData.length} Skill categories seeded`);
-  }
-
-  // 8. Seed initial Mails & Leads if empty
-  if ((await Lead.countDocuments()) === 0) {
-    const lead1 = await Lead.create({
-      title: 'Custom Jewellery Inventory & Billing Portal',
-      contactName: 'Rohan Deshmukh',
-      company: 'Deshmukh Ornaments',
-      email: 'rohan@deshmukhornaments.in',
-      phone: '+91 98220 44120',
-      source: 'Portfolio Contact',
-      stage: 'Negotiating',
-      budget: 65000,
-      probability: 80,
-      notes: 'Liked Trimurti Jewellers storefront & bullion rate engine.',
-    });
-
-    await Mail.create({
-      fromName: 'Rohan Deshmukh',
-      fromEmail: 'rohan@deshmukhornaments.in',
-      subject: 'Custom Jewellery Inventory & Billing Portal',
-      preview: 'Hi Sumit, loved the Trimurti Jewellers storefront. Can we discuss a similar portal?',
-      body: 'Hi Sumit,\n\nI explored Trimurti Jewellers and would love to discuss a similar custom showroom catalog.\n\nBest,\nRohan',
-      read: false,
-      starred: true,
-      tag: 'Inquiry',
-      linkedLeadId: lead1._id,
-    });
-    console.log('[Seed] Initial Mail & Lead seeded');
-  }
-
-  // 9. Seed baseline Analytics events if empty so Dashboard graphs render real DB data immediately
-  if ((await AnalyticsEvent.countDocuments()) === 0) {
-    const now = Date.now();
-    const sources = ['Direct / Bio', 'LinkedIn', 'GitHub', 'Google Search', 'Referrals'];
-    const devices = ['Desktop', 'Desktop', 'Mobile', 'Desktop', 'Tablet'];
-    const ctas = ['Case Study Open', 'Live Preview', 'GitHub Link', 'Contact Submit', 'Email Copy'];
-    const projectRefs = projectsData.slice(0, 6);
-    const docs = [];
-
-    for (let d = 0; d < 28; d++) {
-      const dayTs = now - d * 24 * 60 * 60 * 1000;
-      for (let v = 0; v < 6; v++) {
-        const proj = projectRefs[(d + v) % projectRefs.length];
-        docs.push({
-          type: 'view',
-          label: 'Portfolio View',
-          projectId: proj.id,
-          projectName: proj.title.split(' ')[0],
-          source: sources[(d + v) % sources.length],
-          device: devices[(d + v) % devices.length],
-          visitorHash: `seed-${d}-${v % 4}`,
-          sessionDurationSec: 120 + ((d * 17 + v * 13) % 180),
-          bounced: v === 0 && d % 3 === 0,
-          createdAt: new Date(dayTs + v * 3600000),
-        });
-        if (v % 2 === 0) {
-          docs.push({
-            type: 'click',
-            label: ctas[(d + v) % ctas.length],
-            projectId: proj.id,
-            projectName: proj.title.split(' ')[0],
-            source: sources[(d + v) % sources.length],
-            device: devices[(d + v) % devices.length],
-            visitorHash: `seed-${d}-${v % 4}`,
-            createdAt: new Date(dayTs + v * 3600000 + 30000),
-          });
-        }
-      }
-    }
-    await AnalyticsEvent.insertMany(docs);
-    console.log(`[Seed] ${docs.length} baseline analytics events seeded`);
   }
 
   console.log('[Seed] Complete!');

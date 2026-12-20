@@ -1,13 +1,13 @@
+import { usePortfolioData } from '../../context/PortfolioDataContext';
+
 export const MarqueeSection = () => {
-  const items = [
-    "FULL-STACK DEVELOPMENT",
-    "CREATIVE ENGINEERING",
-    "WEB APPLICATIONS",
-    "SOFTWARE DEVELOPMENT",
-    "DIGITAL EXPERIENCES",
-    "REST APIS & BACKENDS",
-    "DESKTOP TOOLS (ELECTRON)",
-  ];
+  const { siteConfig } = usePortfolioData();
+  const items = siteConfig.marquee?.length
+    ? siteConfig.marquee
+    : [
+        'FULL-STACK DEVELOPMENT',
+        'CREATIVE ENGINEERING',
+      ];
 
   return (
     <section 

@@ -1,6 +1,7 @@
 import { motion, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Github } from 'lucide-react';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 
 /**
  * Sticky stacking horizontal project card.
@@ -17,6 +18,8 @@ export const ProjectCard = ({
   prefersReducedMotion,
   desktopStep,
 }) => {
+  const { trackEvent } = usePortfolioData();
+  const shortName = (project.title || '').split(' ')[0];
   const scale = useTransform(progress, range, [1, targetScale]);
   const indexLabel = String(index + 1).padStart(2, '0');
   const surfaceClass =
@@ -148,6 +151,14 @@ export const ProjectCard = ({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent({
+                    type: 'click',
+                    label: 'Live Preview',
+                    projectId: project.id,
+                    projectName: shortName,
+                  })
+                }
                 className="px-3.5 py-1.5 md:px-5 md:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[10px] md:text-xs font-semibold tracking-[0.1em] md:tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 md:gap-2 group/btn shadow-lg shadow-black/25 whitespace-nowrap"
               >
                 <span>Live Preview</span>
@@ -163,6 +174,14 @@ export const ProjectCard = ({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent({
+                    type: 'click',
+                    label: 'GitHub Link',
+                    projectId: project.id,
+                    projectName: shortName,
+                  })
+                }
                 className="px-3.5 py-1.5 md:px-5 md:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[10px] md:text-xs font-semibold tracking-[0.1em] md:tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 md:gap-2 group/btn shadow-lg shadow-black/25 whitespace-nowrap"
               >
                 <Github size={14} />
@@ -179,6 +198,14 @@ export const ProjectCard = ({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent({
+                    type: 'click',
+                    label: 'GitHub Link',
+                    projectId: project.id,
+                    projectName: shortName,
+                  })
+                }
                 aria-label={`${project.title} GitHub repository`}
                 className="p-1.5 md:p-2.5 rounded-full border border-border bg-bg-secondary dark:bg-bg text-text hover:text-accent-blue hover:border-accent-blue transition-colors shadow-md"
               >
@@ -188,6 +215,14 @@ export const ProjectCard = ({
 
             <Link
               to={`/project/${project.id}`}
+              onClick={() =>
+                trackEvent({
+                  type: 'click',
+                  label: 'Case Study Open',
+                  projectId: project.id,
+                  projectName: shortName,
+                })
+              }
               className={`px-3.5 py-1.5 md:px-5 md:py-2.5 rounded-full font-mono text-[10px] md:text-xs font-semibold tracking-[0.1em] md:tracking-[0.12em] uppercase transition-all duration-200 inline-flex items-center gap-1.5 group/case shadow-lg shadow-black/20 whitespace-nowrap ${
                 !project.liveUrl && !project.githubUrl
                   ? 'bg-accent-blue text-white hover:bg-accent-blue-hover'

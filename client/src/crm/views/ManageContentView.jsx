@@ -52,6 +52,7 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
     updateSkillCategory,
     deleteSkillCategory,
     updateSiteConfig,
+    saveSiteConfigNow,
   } = useCrm();
 
   const [tab, setTab] = useState(initialTab);
@@ -195,14 +196,26 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleExportAll}
-          className="px-3.5 py-2 rounded-xl border border-border bg-bg-secondary text-xs font-mono uppercase tracking-wider text-text hover:border-accent-blue transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto"
-        >
-          <Download size={14} />
-          <span>Export Content JSON</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {(tab === 'hero' || tab === 'marquee' || tab === 'about' || tab === 'contact') && (
+            <button
+              type="button"
+              onClick={saveSiteConfigNow}
+              className="px-3.5 py-2 rounded-xl bg-accent-blue text-white text-xs font-mono uppercase tracking-wider hover:bg-accent-blue-hover transition-colors inline-flex items-center gap-1.5"
+            >
+              <CheckCircle2 size={14} />
+              <span>Save Changes</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleExportAll}
+            className="px-3.5 py-2 rounded-xl border border-border bg-bg-secondary text-xs font-mono uppercase tracking-wider text-text hover:border-accent-blue transition-colors inline-flex items-center gap-1.5"
+          >
+            <Download size={14} />
+            <span>Export Content JSON</span>
+          </button>
+        </div>
       </div>
 
       {/* Horizontal Scrollable Section Sub-Tabs (great on mobile!) */}
@@ -1602,6 +1615,83 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
                       }
                       className="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs text-text"
                     />
+                  </div>
+                  <div className="space-y-2 pt-2 border-t border-border">
+                    <div className="text-[10px] font-mono uppercase text-text-muted">
+                      3 Spec Rows
+                    </div>
+                    {(active.specs || []).map((sp, idx) => (
+                      <div key={idx} className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={sp.key}
+                          onChange={(e) => {
+                            const nextSpecs = active.specs.map((item, i) =>
+                              i === idx ? { ...item, key: e.target.value } : item
+                            );
+                            updateSiteConfig((c) => ({
+                              ...c,
+                              about: {
+                                ...c.about,
+                                [aboutPreviewMode]: { ...active, specs: nextSpecs },
+                              },
+                            }));
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-bg border border-border text-[11px] font-mono text-text"
+                        />
+                        <input
+                          type="text"
+                          value={sp.value}
+                          onChange={(e) => {
+                            const nextSpecs = active.specs.map((item, i) =>
+                              i === idx ? { ...item, value: e.target.value } : item
+                            );
+                            updateSiteConfig((c) => ({
+                              ...c,
+                              about: {
+                                ...c.about,
+                                [aboutPreviewMode]: { ...active, specs: nextSpecs },
+                              },
+                            }));
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-bg border border-border text-[11px] text-text"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="space-y-2 pt-2 border-t border-border">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase text-text-muted mb-1">
+                        Footer Quote
+                      </label>
+                      <input
+                        type="text"
+                        value={store.siteConfig.about.quote || ''}
+                        onChange={(e) =>
+                          updateSiteConfig((c) => ({
+                            ...c,
+                            about: { ...c.about, quote: e.target.value },
+                          }))
+                        }
+                        className="w-full px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-text"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase text-text-muted mb-1">
+                        Credential Tag
+                      </label>
+                      <input
+                        type="text"
+                        value={store.siteConfig.about.credentialTag || ''}
+                        onChange={(e) =>
+                          updateSiteConfig((c) => ({
+                            ...c,
+                            about: { ...c.about, credentialTag: e.target.value },
+                          }))
+                        }
+                        className="w-full px-3 py-1.5 rounded-xl bg-bg border border-border text-xs font-mono text-text"
+                      />
+                    </div>
                   </div>
                 </div>
 

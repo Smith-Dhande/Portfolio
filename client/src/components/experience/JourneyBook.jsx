@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, useTransform, useMotionValueEvent, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Award, MapPin, Calendar } from 'lucide-react';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 
 /**
  * Curated chronological story chapters mapped from experienceData.
@@ -81,15 +82,30 @@ const STORY_CHAPTERS = [
   },
 ];
 
-// Scroll progress anchors [0..1] for each chapter + closed cover inside sticky track
-const CHAPTER_SCROLL_TARGETS = [0.02, 0.24, 0.46, 0.68, 0.90];
+const buildBookSchedule = (count) => {
+  const n = Math.max(1, count);
+  const totalStops = n + 1; // Cover + N chapters
+  const targets = Array.from({ length: totalStops }, (_, i) =>
+    Number((0.02 + (i / n) * 0.88).toFixed(3))
+  );
+  const stepSpan = 0.84 / n;
+  const coverRange = [0.05, Number((0.05 + stepSpan * 0.72).toFixed(3))];
+  const leafRanges = Array.from({ length: Math.max(0, n - 1) }, (_, idx) => {
+    const start = 0.05 + (idx + 1) * stepSpan;
+    const end = start + stepSpan * 0.72;
+    return [Number(start.toFixed(3)), Number(Math.min(0.96, end).toFixed(3))];
+  });
+  return { targets, coverRange, leafRanges };
+};
 
-const COVER_RANGE = [0.06, 0.22];
-const LEAF_RANGES = [
-  [0.27, 0.43], // Leaf 1: Ch I Right -> Ch II Left
-  [0.49, 0.65], // Leaf 2: Ch II Right -> Ch III Left
-  [0.71, 0.87], // Leaf 3: Ch III Right -> Ch IV Left
-];
+const getChapterStepFromProgress = (p, count) => {
+  const n = Math.max(1, count);
+  for (let i = n; i >= 1; i--) {
+    const threshold = 0.05 + ((i - 1) * 0.84) / n + 0.06;
+    if (p >= threshold) return i;
+  }
+  return 0;
+};
 
 /**
  * Shared minimal Left Page content showing one milestone's chapter context.
@@ -324,42 +340,35 @@ const HingedBookLeaf = ({
   );
 };
 
-const getDesktopChapterIndex = (p) => {
-  if (p >= 0.79) return 4;
-  if (p >= 0.57) return 3;
-  if (p >= 0.35) return 2;
-  if (p >= 0.14) return 1;
-  return 0;
-};
-
 /**
  * Desktop Sticky Scroll-Driven 3D Hardcover Book.
  */
 export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToTarget }) => {
-  const [activeIndex, setActiveIndex] = useState(() =>
-    getDesktopChapterIndex(scrollYProgress.get())
-  ); // 0 = Cover, 1..4 = Chapters I..IV
+  const { journeyChapters } = usePortfolioData();
+  const chapters = journeyChapters?.length ? journeyChapters : STORY_CHAPTERS;
+  const { targets, coverRange, leafRanges } = useMemo(
+    () => buildBookSchedule(chapters.length),
+    [chapters.length]
+  );
 
-  // Smoothly brings the title + closed book into spotlight from a clean blank frame as section scrolls in
+  const [activeIndex, setActiveIndex] = useState(() =>
+    getChapterStepFromProgress(scrollYProgress.get(), chapters.length)
+  );
+
   const effectiveEntrance = entranceProgress || scrollYProgress;
   const stageOpacity = useTransform(effectiveEntrance, [0, 0.65], [0, 1]);
   const bookScale = useTransform(effectiveEntrance, [0, 0.85], [0.9, 1]);
   const bookY = useTransform(effectiveEntrance, [0, 0.85], [44, 0]);
+  const bookCenterShiftX = useTransform(scrollYProgress, coverRange, ['-25%', '0%']);
 
-  // Center the closed book (which occupies the right half 50%..100%) by shifting -25%,
-  // smoothly gliding to 0% as the Cover swings -180deg across the spine!
-  const bookCenterShiftX = useTransform(scrollYProgress, COVER_RANGE, ['-25%', '0%']);
-
-  // Track active spread index cleanly for bottom navigation pill
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    const idx = getDesktopChapterIndex(p);
+    const idx = getChapterStepFromProgress(p, chapters.length);
     setActiveIndex((prev) => (prev === idx ? prev : idx));
   });
 
-  const ch1 = STORY_CHAPTERS[0];
-  const ch2 = STORY_CHAPTERS[1];
-  const ch3 = STORY_CHAPTERS[2];
-  const ch4 = STORY_CHAPTERS[3];
+  const firstChapter = chapters[0];
+  const lastChapter = chapters[chapters.length - 1];
+  const activeChapter = activeIndex > 0 ? chapters[activeIndex - 1] || lastChapter : null;
 
   return (
     <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between pt-24 pb-6 px-6 md:px-10 max-w-6xl mx-auto">
@@ -378,7 +387,7 @@ export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToT
         </div>
 
         <div className="hidden sm:flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.15em] text-text-muted">
-          <span>{activeIndex === 0 ? 'Cover' : `Chapter ${STORY_CHAPTERS[activeIndex - 1].roman}`}</span>
+          <span>{activeChapter ? `Chapter ${activeChapter.roman}` : 'Cover'}</span>
           <span className="text-border">&middot;</span>
           <span className="text-text font-semibold">Scroll to Turn</span>
         </div>
@@ -394,13 +403,13 @@ export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToT
             style={{ x: bookCenterShiftX }}
             className="book-preserve-3d w-full h-full relative"
           >
-            {/* Stationary Right Back Cover Board & Chapter IV Right Page */}
+            {/* Stationary Right Back Cover Board & Last Chapter Right Page */}
             <div className="book-cloth-cover absolute top-0 bottom-0 left-1/2 w-1/2 rounded-r-xl border border-border p-1.5 pl-0 shadow-[0_18px_40px_rgba(0,0,0,0.18)] dark:shadow-[0_22px_52px_rgba(0,0,0,0.65)]">
               <div className="w-full h-full">
                 <BookRightPageContent
-                  chapter={ch4}
+                  chapter={lastChapter}
                   canNext={false}
-                  onNext={() => { }}
+                  onNext={() => {}}
                 />
               </div>
             </div>
@@ -419,99 +428,55 @@ export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToT
               </>
             )}
 
-            {/* Leaf 3: Ch III Right (Front) / Ch IV Left (Back) */}
-            <HingedBookLeaf
-              progress={scrollYProgress}
-              range={LEAF_RANGES[2]}
-              rightZ={17}
-              leftZ={23}
-              frontFace={
-                <div className="w-full h-full py-1.5 pr-1.5 pl-0">
-                  <BookRightPageContent
-                    chapter={ch3}
-                    canNext={true}
-                    onNext={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[4])}
+            {/* Dynamic Hinged Leaves (rendered reverse order so earlier leaves stack above later ones) */}
+            {leafRanges
+              .map((range, leafIdx) => ({ range, leafIdx }))
+              .reverse()
+              .map(({ range, leafIdx }) => {
+                const frontChapter = chapters[leafIdx];
+                const backChapter = chapters[leafIdx + 1];
+                return (
+                  <HingedBookLeaf
+                    key={frontChapter.id || leafIdx}
+                    progress={scrollYProgress}
+                    range={range}
+                    rightZ={20 - (leafIdx + 1)}
+                    leftZ={20 + (leafIdx + 1)}
+                    frontFace={
+                      <div className="w-full h-full py-1.5 pr-1.5 pl-0">
+                        <BookRightPageContent
+                          chapter={frontChapter}
+                          canNext={true}
+                          onNext={() => onJumpToTarget(targets[leafIdx + 2])}
+                        />
+                      </div>
+                    }
+                    backFace={
+                      <div className="w-full h-full py-1.5 pl-1.5 pr-0">
+                        <BookLeftPageContent
+                          chapter={backChapter}
+                          canPrev={true}
+                          onPrev={() => onJumpToTarget(targets[leafIdx + 1])}
+                        />
+                      </div>
+                    }
                   />
-                </div>
-              }
-              backFace={
-                <div className="w-full h-full py-1.5 pl-1.5 pr-0">
-                  <BookLeftPageContent
-                    chapter={ch4}
-                    canPrev={true}
-                    onPrev={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[3])}
-                  />
-                </div>
-              }
-            />
+                );
+              })}
 
-            {/* Leaf 2: Ch II Right (Front) / Ch III Left (Back) */}
+            {/* Leaf 0 (Hardcover): Cover Front / Inner Hardcover Lining + First Chapter Left Page */}
             <HingedBookLeaf
               progress={scrollYProgress}
-              range={LEAF_RANGES[1]}
-              rightZ={18}
-              leftZ={22}
-              frontFace={
-                <div className="w-full h-full py-1.5 pr-1.5 pl-0">
-                  <BookRightPageContent
-                    chapter={ch2}
-                    canNext={true}
-                    onNext={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[3])}
-                  />
-                </div>
-              }
-              backFace={
-                <div className="w-full h-full py-1.5 pl-1.5 pr-0">
-                  <BookLeftPageContent
-                    chapter={ch3}
-                    canPrev={true}
-                    onPrev={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[2])}
-                  />
-                </div>
-              }
-            />
-
-            {/* Leaf 1: Ch I Right (Front) / Ch II Left (Back) */}
-            <HingedBookLeaf
-              progress={scrollYProgress}
-              range={LEAF_RANGES[0]}
-              rightZ={19}
-              leftZ={21}
-              frontFace={
-                <div className="w-full h-full py-1.5 pr-1.5 pl-0">
-                  <BookRightPageContent
-                    chapter={ch1}
-                    canNext={true}
-                    onNext={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[2])}
-                  />
-                </div>
-              }
-              backFace={
-                <div className="w-full h-full py-1.5 pl-1.5 pr-0">
-                  <BookLeftPageContent
-                    chapter={ch2}
-                    canPrev={true}
-                    onPrev={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[1])}
-                  />
-                </div>
-              }
-            />
-
-            {/* Leaf 0 (Hardcover): Cover Front / Inner Hardcover Lining + Ch I Left Page */}
-            <HingedBookLeaf
-              progress={scrollYProgress}
-              range={COVER_RANGE}
+              range={coverRange}
               rightZ={20}
               leftZ={20}
-              frontFace={
-                <BookCoverFront onOpen={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[1])} />
-              }
+              frontFace={<BookCoverFront onOpen={() => onJumpToTarget(targets[1])} />}
               backFace={
                 <div className="book-cloth-cover w-full h-full rounded-l-xl border border-border p-1.5 pr-0 shadow-[0_18px_40px_rgba(0,0,0,0.18)] dark:shadow-[0_22px_52px_rgba(0,0,0,0.65)]">
                   <BookLeftPageContent
-                    chapter={ch1}
+                    chapter={firstChapter}
                     canPrev={true}
-                    onPrev={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[0])}
+                    onPrev={() => onJumpToTarget(targets[0])}
                   />
                 </div>
               }
@@ -525,19 +490,20 @@ export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToT
         <div
           role="navigation"
           aria-label="Jump to journey chapter"
-          className="inline-flex items-center gap-1 p-1 rounded-full bg-bg-secondary border border-border"
+          className="inline-flex items-center gap-1 p-1 rounded-full bg-bg-secondary border border-border overflow-x-auto max-w-full"
         >
-          {['Cover', 'Ch I', 'Ch II', 'Ch III', 'Ch IV'].map((label, idx) => {
+          {['Cover', ...chapters.map((c) => `Ch ${c.roman}`)].map((label, idx) => {
             const isCurrent = activeIndex === idx;
             return (
               <button
                 key={label}
                 type="button"
-                onClick={() => onJumpToTarget(CHAPTER_SCROLL_TARGETS[idx])}
-                className={`px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider transition-colors ${isCurrent
-                  ? 'bg-accent-blue text-white font-semibold'
-                  : 'text-text-secondary hover:text-text'
-                  }`}
+                onClick={() => onJumpToTarget(targets[idx])}
+                className={`px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider transition-colors whitespace-nowrap ${
+                  isCurrent
+                    ? 'bg-accent-blue text-white font-semibold'
+                    : 'text-text-secondary hover:text-text'
+                }`}
               >
                 {label}
               </button>
@@ -548,8 +514,6 @@ export const DesktopScrollBook = ({ scrollYProgress, entranceProgress, onJumpToT
     </div>
   );
 };
-
-const MOBILE_SCROLL_TARGETS = [0.04, 0.24, 0.46, 0.68, 0.9];
 
 const BookChapterBodyCard = ({ chapter }) => (
   <div className="book-cloth-cover rounded-2xl border border-border p-1.5 w-full">
@@ -611,8 +575,17 @@ const BookChapterBodyCard = ({ chapter }) => (
 /**
  * Shared mobile/reduced-motion single-page book card + footer controls.
  */
-const BookSinglePageStage = ({ step, dir, onPrev, onNext, onSelectStep, actionLabel }) => {
-  const currentChapter = step > 0 ? STORY_CHAPTERS[step - 1] : null;
+const BookSinglePageStage = ({
+  chapters,
+  step,
+  dir,
+  onPrev,
+  onNext,
+  onSelectStep,
+  actionLabel,
+}) => {
+  const maxStep = chapters.length;
+  const currentChapter = step > 0 ? chapters[step - 1] || chapters[maxStep - 1] : null;
 
   return (
     <div className="space-y-4 w-full max-w-md mx-auto">
@@ -658,21 +631,22 @@ const BookSinglePageStage = ({ step, dir, onPrev, onNext, onSelectStep, actionLa
         </button>
 
         <div className="flex items-center gap-1.5">
-          {[0, 1, 2, 3, 4].map((idx) => (
+          {Array.from({ length: maxStep + 1 }, (_, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => onSelectStep(idx)}
               aria-label={idx === 0 ? 'Cover' : `Chapter ${idx}`}
-              className={`h-2 rounded-full transition-all ${step === idx ? 'w-6 bg-accent-blue' : 'w-2 bg-border'
-                }`}
+              className={`h-2 rounded-full transition-all ${
+                step === idx ? 'w-6 bg-accent-blue' : 'w-2 bg-border'
+              }`}
             />
           ))}
         </div>
 
         <button
           type="button"
-          disabled={step === 4}
+          disabled={step === maxStep}
           onClick={onNext}
           className="px-3.5 py-1.5 rounded-full bg-bg-secondary border border-border text-[11px] font-mono uppercase tracking-wider text-text disabled:opacity-40 inline-flex items-center gap-1"
         >
@@ -684,32 +658,28 @@ const BookSinglePageStage = ({ step, dir, onPrev, onNext, onSelectStep, actionLa
   );
 };
 
-const getMobileStep = (p) => {
-  if (p >= 0.78) return 4;
-  if (p >= 0.56) return 3;
-  if (p >= 0.34) return 2;
-  if (p >= 0.14) return 1;
-  return 0;
-};
-
 /**
  * Mobile Sticky Scroll-Driven Book (< md): flips one page at a time as the user scrolls down.
  */
 export const MobileScrollBook = ({ scrollYProgress, onJumpToTarget }) => {
+  const { journeyChapters } = usePortfolioData();
+  const chapters = journeyChapters?.length ? journeyChapters : STORY_CHAPTERS;
+  const { targets } = useMemo(() => buildBookSchedule(chapters.length), [chapters.length]);
+
   const [state, setState] = useState(() => ({
-    step: getMobileStep(scrollYProgress.get()),
+    step: getChapterStepFromProgress(scrollYProgress.get(), chapters.length),
     dir: 1,
   }));
 
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    const nextStep = getMobileStep(p);
+    const nextStep = getChapterStepFromProgress(p, chapters.length);
     setState((prev) =>
       prev.step === nextStep ? prev : { step: nextStep, dir: nextStep >= prev.step ? 1 : -1 }
     );
   });
 
-  const activeLabel =
-    state.step === 0 ? 'Cover' : `Chapter ${STORY_CHAPTERS[state.step - 1].roman}`;
+  const activeChapter = state.step > 0 ? chapters[state.step - 1] : null;
+  const activeLabel = activeChapter ? `Chapter ${activeChapter.roman}` : 'Cover';
 
   return (
     <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between pt-[84px] pb-4 px-4 max-w-md mx-auto">
@@ -725,12 +695,13 @@ export const MobileScrollBook = ({ scrollYProgress, onJumpToTarget }) => {
 
       <div className="flex-1 flex items-center justify-center py-2 min-h-0">
         <BookSinglePageStage
+          chapters={chapters}
           step={state.step}
           dir={state.dir}
           actionLabel="Scroll to Turn"
-          onPrev={() => onJumpToTarget(MOBILE_SCROLL_TARGETS[Math.max(0, state.step - 1)])}
-          onNext={() => onJumpToTarget(MOBILE_SCROLL_TARGETS[Math.min(4, state.step + 1)])}
-          onSelectStep={(idx) => onJumpToTarget(MOBILE_SCROLL_TARGETS[idx])}
+          onPrev={() => onJumpToTarget(targets[Math.max(0, state.step - 1)])}
+          onNext={() => onJumpToTarget(targets[Math.min(chapters.length, state.step + 1)])}
+          onSelectStep={(idx) => onJumpToTarget(targets[idx])}
         />
       </div>
     </div>
@@ -741,15 +712,20 @@ export const MobileScrollBook = ({ scrollYProgress, onJumpToTarget }) => {
  * Reduced-Motion Static Tap Book Reader fallback.
  */
 export const InteractiveBookReader = () => {
+  const { journeyChapters } = usePortfolioData();
+  const chapters = journeyChapters?.length ? journeyChapters : STORY_CHAPTERS;
   const [state, setState] = useState({ step: 0, dir: 1 });
 
   return (
     <BookSinglePageStage
+      chapters={chapters}
       step={state.step}
       dir={state.dir}
       actionLabel="Tap to Open"
       onPrev={() => setState((prev) => ({ step: Math.max(0, prev.step - 1), dir: -1 }))}
-      onNext={() => setState((prev) => ({ step: Math.min(4, prev.step + 1), dir: 1 }))}
+      onNext={() =>
+        setState((prev) => ({ step: Math.min(chapters.length, prev.step + 1), dir: 1 }))
+      }
       onSelectStep={(idx) =>
         setState((prev) => ({ step: idx, dir: idx >= prev.step ? 1 : -1 }))
       }

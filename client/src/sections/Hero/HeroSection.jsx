@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { HeroMascotCanvas } from '../../components/hero-mascot/HeroMascotCanvas';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 
 const LiveIstClock = () => {
   const [timeStr, setTimeStr] = useState(() =>
@@ -34,6 +35,9 @@ const LiveIstClock = () => {
 };
 
 export const HeroSection = () => {
+  const { siteConfig } = usePortfolioData();
+  const hero = siteConfig.hero || {};
+  const contact = siteConfig.contact || {};
   const heroRef = useRef(null);
   const firstNameRef = useRef(null);
   const lastNameRef = useRef(null);
@@ -168,14 +172,16 @@ export const HeroSection = () => {
       >
         <div className="flex items-center justify-between gap-4 pb-2 md:pb-3 border-b border-border pr-14 sm:pr-16 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase text-text-secondary">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <span>Amravati, IN</span>
+            <span>{hero.locationLabel || 'Amravati, IN'}</span>
             <span className="text-border">·</span>
             <LiveIstClock />
           </div>
           <div className="hidden sm:flex items-center gap-3">
-            <span>Issue 2026</span>
+            <span>{hero.issueLabel || 'Issue 2026'}</span>
             <span className="text-border">/</span>
-            <span className="text-accent-blue font-semibold">Full-Stack Developer</span>
+            <span className="text-accent-blue font-semibold">
+              {hero.roleTitle || 'Full-Stack Developer'}
+            </span>
           </div>
         </div>
       </motion.div>
@@ -200,7 +206,7 @@ export const HeroSection = () => {
               ref={firstNameRef}
               className="block font-editorial-headline italic font-normal text-text text-[19.5vw] sm:text-[13vw] md:text-[clamp(6.5rem,13vw,11.5rem)] leading-[0.82] tracking-[-0.03em] will-change-transform"
             >
-              Sumit
+              {hero.firstName || 'Sumit'}
             </span>
           </div>
 
@@ -209,7 +215,7 @@ export const HeroSection = () => {
               ref={lastNameRef}
               className="block font-editorial-impact uppercase text-accent-blue text-[22vw] sm:text-[16vw] md:text-[clamp(8.5rem,17.2vw,15.5rem)] leading-[0.84] tracking-[0.02em] will-change-transform"
             >
-              DHANDE
+              {hero.lastName || 'DHANDE'}
             </span>
           </div>
         </motion.div>
@@ -225,12 +231,11 @@ export const HeroSection = () => {
           >
             <div className="flex items-center gap-2 text-[10px] font-mono tracking-[0.18em] uppercase text-accent-blue font-semibold">
               <span className="w-4 h-[1px] bg-accent-blue" />
-              <span>Engineer & Builder</span>
+              <span>{hero.eyebrow || 'Engineer & Builder'}</span>
             </div>
             <p className="text-xs md:text-[15px] text-text-secondary font-sans leading-relaxed max-w-[300px] md:max-w-[290px]">
-              Shipping production MERN web platforms, Electron desktop tools like{' '}
-              <span className="text-text font-medium">BS Code IDE</span>, and{' '}
-              <span className="text-text font-medium">100/100</span> Lighthouse client builds.
+              {hero.deckline ||
+                'Shipping production MERN web platforms, Electron desktop tools like BS Code IDE, and 100/100 Lighthouse client builds.'}
             </p>
           </motion.div>
 
@@ -257,7 +262,7 @@ export const HeroSection = () => {
                 onClick={(e) => scrollToSection(e, '#projects')}
                 className="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-accent-blue text-white font-mono text-[10px] md:text-[11px] font-semibold tracking-[0.12em] uppercase hover:bg-accent-blue-hover active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-2 group shadow-md shadow-accent-blue-glow"
               >
-                <span>Selected Work</span>
+                <span>{hero.primaryCta || 'Selected Work'}</span>
                 <ArrowDown size={13} className="group-hover:translate-y-0.5 transition-transform" />
               </a>
 
@@ -266,7 +271,7 @@ export const HeroSection = () => {
                 onClick={(e) => scrollToSection(e, '#contact')}
                 className="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-bg-secondary border border-border text-text font-mono text-[10px] md:text-[11px] font-semibold tracking-[0.12em] uppercase hover:border-accent-blue hover:text-accent-blue active:scale-[0.97] transition-all duration-200 inline-flex items-center gap-1.5 group shadow-sm shadow-black/[0.04] dark:shadow-none"
               >
-                <span>Contact</span>
+                <span>{hero.secondaryCta || 'Contact'}</span>
                 <ArrowUpRight
                   size={13}
                   className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
@@ -276,7 +281,7 @@ export const HeroSection = () => {
 
             <div className="flex items-center gap-4 text-[10px] md:text-[11px] font-mono tracking-[0.12em] uppercase text-text-secondary">
               <a
-                href="https://github.com/Smith-Dhande"
+                href={contact.githubUrl || 'https://github.com/Smith-Dhande'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-accent-blue transition-colors inline-flex items-center gap-1"
@@ -286,7 +291,7 @@ export const HeroSection = () => {
               </a>
               <span className="text-border">/</span>
               <a
-                href="https://linkedin.com/in/sumit-dhande"
+                href={contact.linkedinUrl || 'https://linkedin.com/in/sumit-dhande'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-accent-blue transition-colors inline-flex items-center gap-1"

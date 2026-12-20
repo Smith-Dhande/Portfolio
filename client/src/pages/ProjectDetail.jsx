@@ -1,17 +1,31 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { projectsData } from '../data/projectsData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import { ArrowLeft, ExternalLink, Github, CheckCircle2, Calendar, ShieldCheck } from 'lucide-react';
 import { Footer } from '../components/footer/Footer';
 
 export const ProjectDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const project = projectsData.find(p => p.id === id);
+  const { projects: projectsData, trackEvent } = usePortfolioData();
+  const project = projectsData.find((p) => p.id === id || p.mongoId === id);
+  const trackedRef = useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
+
+  useEffect(() => {
+    if (project && trackedRef.current !== project.id) {
+      trackedRef.current = project.id;
+      trackEvent({
+        type: 'view',
+        label: 'Case Study View',
+        projectId: project.id,
+        projectName: project.title.split(' ')[0],
+      });
+    }
+  }, [project, trackEvent]);
 
   if (!project) {
     return (

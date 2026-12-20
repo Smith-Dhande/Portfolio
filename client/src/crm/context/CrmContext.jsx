@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { createInitialCrmStore, INITIAL_SITE_CONFIG } from '../services/crmSeedData';
 import { crmStorage } from '../services/crmStorage';
 import { apiRequest } from '../../lib/apiClient';
 import { toRoman } from '../utils/crmConstants';
@@ -13,11 +14,35 @@ const reindexChapters = (chapters) =>
     rightPageNum: String(idx * 2 + 2).padStart(2, '0'),
   }));
 
+const mergeSiteConfig = (incoming) => {
+  if (!incoming) return INITIAL_SITE_CONFIG;
+  return {
+    ...INITIAL_SITE_CONFIG,
+    ...incoming,
+    personal: { ...INITIAL_SITE_CONFIG.personal, ...(incoming.personal || {}) },
+    hero: { ...INITIAL_SITE_CONFIG.hero, ...(incoming.hero || {}) },
+    marquee: Array.isArray(incoming.marquee) ? incoming.marquee : INITIAL_SITE_CONFIG.marquee,
+    about: {
+      day: { ...INITIAL_SITE_CONFIG.about.day, ...(incoming.about?.day || {}) },
+      heart: { ...INITIAL_SITE_CONFIG.about.heart, ...(incoming.about?.heart || {}) },
+      quote: incoming.about?.quote ?? INITIAL_SITE_CONFIG.about.quote,
+      credentialTag: incoming.about?.credentialTag ?? INITIAL_SITE_CONFIG.about.credentialTag,
+    },
+    contact: { ...INITIAL_SITE_CONFIG.contact, ...(incoming.contact || {}) },
+  };
+};
+
 export const CrmProvider = ({ children }) => {
-  const [store, setStore] = useState(() => crmStorage.load());
+  const [store, setStore] = useState(() => createInitialCrmStore());
+  const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
   const [dbConnected, setDbConnected] = useState(false);
   const timersRef = useRef({});
+  const storeRef = useRef(store);
+
+  useEffect(() => {
+    storeRef.current = store;
+  }, [store]);
 
   const notify = useCallback((message, tone = 'info') => {
     setToast({ id: Date.now(), message, tone });
@@ -29,64 +54,56 @@ export const CrmProvider = ({ children }) => {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Debounced PATCH helper so inline typing stays silky smooth without hammering MongoDB
-  const debounceApi = useCallback((key, fn, delay = 450) => {
-    if (timersRef.current[key]) clearTimeout(timersRef.current[key]);
-    timersRef.current[key] = setTimeout(() => {
-      fn().catch((err) => notify(err.message || 'Sync failed', 'error'));
-    }, delay);
-  }, [notify]);
+  const debounceApi = useCallback(
+    (key, fn, delay = 450) => {
+      if (timersRef.current[key]) clearTimeout(timersRef.current[key]);
+      timersRef.current[key] = setTimeout(() => {
+        fn().catch((err) => notify(err.message || 'Sync failed', 'error'));
+      }, delay);
+    },
+    [notify]
+  );
 
-  // Load live data from MongoDB on mount
+  // Load 100% real data from MongoDB on mount
   useEffect(() => {
     let active = true;
     apiRequest('/admin/bootstrap')
       .then((data) => {
         if (!active || !data) return;
         setDbConnected(true);
-        setStore((prev) => ({
-          ...prev,
-          siteConfig: data.siteConfig
-            ? {
-                ...prev.siteConfig,
-                ...data.siteConfig,
-                personal: { ...prev.siteConfig.personal, ...(data.siteConfig.personal || {}) },
-                hero: { ...prev.siteConfig.hero, ...(data.siteConfig.hero || {}) },
-                about: { ...prev.siteConfig.about, ...(data.siteConfig.about || {}) },
-                contact: { ...prev.siteConfig.contact, ...(data.siteConfig.contact || {}) },
-              }
-            : prev.siteConfig,
-          projects: Array.isArray(data.projects) ? data.projects : prev.projects,
-          journeyChapters: Array.isArray(data.journeyChapters)
-            ? data.journeyChapters
-            : prev.journeyChapters,
+        setStore({
+          version: 3,
+          siteConfig: mergeSiteConfig(data.siteConfig),
+          projects: Array.isArray(data.projects) ? data.projects : [],
+          journeyChapters: Array.isArray(data.journeyChapters) ? data.journeyChapters : [],
           clientCollaborations: Array.isArray(data.clientCollaborations)
             ? data.clientCollaborations
-            : prev.clientCollaborations,
-          skills: Array.isArray(data.skills) ? data.skills : prev.skills,
-          mails: Array.isArray(data.mails) ? data.mails : prev.mails,
-          leads: Array.isArray(data.leads) ? data.leads : prev.leads,
-        }));
+            : [],
+          skills: Array.isArray(data.skills) ? data.skills : [],
+          mails: Array.isArray(data.mails) ? data.mails : [],
+          leads: Array.isArray(data.leads) ? data.leads : [],
+        });
       })
-      .catch(() => {
-        if (active) setDbConnected(false);
+      .catch((err) => {
+        if (active) {
+          setDbConnected(false);
+          notify(err.message || 'Could not load database records', 'error');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, []);
-
-  // Persist local mirror for instant load
-  useEffect(() => {
-    crmStorage.save(store);
-  }, [store]);
+  }, [notify]);
 
   // ── Mails ──
   const updateMail = useCallback(
     (id, patch) => {
       setStore((prev) => ({
         ...prev,
-        mails: (prev.mails || []).map((m) => (m.id === id ? { ...m, ...patch } : m)),
+        mails: prev.mails.map((m) => (m.id === id ? { ...m, ...patch } : m)),
       }));
       apiRequest(`/admin/mails/${id}`, { method: 'PATCH', body: patch }).catch((err) =>
         notify(err.message, 'error')
@@ -99,7 +116,7 @@ export const CrmProvider = ({ children }) => {
     (id) => {
       setStore((prev) => ({
         ...prev,
-        mails: (prev.mails || []).filter((m) => m.id !== id),
+        mails: prev.mails.filter((m) => m.id !== id),
       }));
       apiRequest(`/admin/mails/${id}`, { method: 'DELETE' }).catch((err) =>
         notify(err.message, 'error')
@@ -118,7 +135,7 @@ export const CrmProvider = ({ children }) => {
         setStore((prev) => ({
           ...prev,
           mails: prev.mails.map((m) => (m.id === mailId ? mail : m)),
-          leads: [lead, ...(prev.leads || []).filter((l) => l.id !== lead.id)],
+          leads: [lead, ...prev.leads.filter((l) => l.id !== lead.id)],
         }));
         notify('Promoted email to Leads pipeline', 'success');
       } catch (err) {
@@ -133,7 +150,7 @@ export const CrmProvider = ({ children }) => {
     async (lead) => {
       try {
         const created = await apiRequest('/admin/leads', { method: 'POST', body: lead });
-        setStore((prev) => ({ ...prev, leads: [created, ...(prev.leads || [])] }));
+        setStore((prev) => ({ ...prev, leads: [created, ...prev.leads] }));
         notify('Lead saved to MongoDB', 'success');
         return created;
       } catch (err) {
@@ -148,7 +165,7 @@ export const CrmProvider = ({ children }) => {
     (id, patch) => {
       setStore((prev) => ({
         ...prev,
-        leads: (prev.leads || []).map((l) => (l.id === id ? { ...l, ...patch } : l)),
+        leads: prev.leads.map((l) => (l.id === id ? { ...l, ...patch } : l)),
       }));
       debounceApi(`lead-${id}`, () =>
         apiRequest(`/admin/leads/${id}`, { method: 'PATCH', body: patch })
@@ -161,7 +178,7 @@ export const CrmProvider = ({ children }) => {
     (id) => {
       setStore((prev) => ({
         ...prev,
-        leads: (prev.leads || []).filter((l) => l.id !== id),
+        leads: prev.leads.filter((l) => l.id !== id),
       }));
       apiRequest(`/admin/leads/${id}`, { method: 'DELETE' }).catch((err) =>
         notify(err.message, 'error')
@@ -191,7 +208,7 @@ export const CrmProvider = ({ children }) => {
     (id, patch) => {
       setStore((prev) => ({
         ...prev,
-        journeyChapters: (prev.journeyChapters || []).map((ch) =>
+        journeyChapters: prev.journeyChapters.map((ch) =>
           ch.id === id ? { ...ch, ...patch } : ch
         ),
       }));
@@ -205,7 +222,7 @@ export const CrmProvider = ({ children }) => {
   const moveJourneyChapter = useCallback(
     async (id, direction) => {
       setStore((prev) => {
-        const list = [...(prev.journeyChapters || [])];
+        const list = [...prev.journeyChapters];
         const idx = list.findIndex((c) => c.id === id);
         const target = idx + direction;
         if (idx < 0 || target < 0 || target >= list.length) return prev;
@@ -243,7 +260,7 @@ export const CrmProvider = ({ children }) => {
     async (proj = {}) => {
       try {
         const created = await apiRequest('/admin/projects', { method: 'POST', body: proj });
-        setStore((prev) => ({ ...prev, projects: [created, ...(prev.projects || [])] }));
+        setStore((prev) => ({ ...prev, projects: [created, ...prev.projects] }));
         notify('Project created in MongoDB', 'success');
         return created.id;
       } catch (err) {
@@ -258,7 +275,7 @@ export const CrmProvider = ({ children }) => {
     (id, patch) => {
       setStore((prev) => ({
         ...prev,
-        projects: (prev.projects || []).map((p) => (p.id === id ? { ...p, ...patch } : p)),
+        projects: prev.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)),
       }));
       debounceApi(`proj-${id}`, () =>
         apiRequest(`/admin/projects/${id}`, { method: 'PATCH', body: patch })
@@ -271,7 +288,7 @@ export const CrmProvider = ({ children }) => {
     (id) => {
       setStore((prev) => ({
         ...prev,
-        projects: (prev.projects || []).filter((p) => p.id !== id),
+        projects: prev.projects.filter((p) => p.id !== id),
       }));
       apiRequest(`/admin/projects/${id}`, { method: 'DELETE' }).catch((err) =>
         notify(err.message, 'error')
@@ -288,7 +305,7 @@ export const CrmProvider = ({ children }) => {
         const created = await apiRequest('/admin/clients', { method: 'POST', body: item });
         setStore((prev) => ({
           ...prev,
-          clientCollaborations: [created, ...(prev.clientCollaborations || [])],
+          clientCollaborations: [created, ...prev.clientCollaborations],
         }));
         notify('Client showcase added', 'success');
       } catch (err) {
@@ -302,7 +319,7 @@ export const CrmProvider = ({ children }) => {
     (id, patch) => {
       setStore((prev) => ({
         ...prev,
-        clientCollaborations: (prev.clientCollaborations || []).map((c) =>
+        clientCollaborations: prev.clientCollaborations.map((c) =>
           c.id === id ? { ...c, ...patch } : c
         ),
       }));
@@ -317,7 +334,7 @@ export const CrmProvider = ({ children }) => {
     (id) => {
       setStore((prev) => ({
         ...prev,
-        clientCollaborations: (prev.clientCollaborations || []).filter((c) => c.id !== id),
+        clientCollaborations: prev.clientCollaborations.filter((c) => c.id !== id),
       }));
       apiRequest(`/admin/clients/${id}`, { method: 'DELETE' }).catch((err) =>
         notify(err.message, 'error')
@@ -332,7 +349,7 @@ export const CrmProvider = ({ children }) => {
     async (cat = {}) => {
       try {
         const created = await apiRequest('/admin/skills', { method: 'POST', body: cat });
-        setStore((prev) => ({ ...prev, skills: [...(prev.skills || []), created] }));
+        setStore((prev) => ({ ...prev, skills: [...prev.skills, created] }));
         notify('Skill category added', 'success');
       } catch (err) {
         notify(err.message, 'error');
@@ -345,7 +362,7 @@ export const CrmProvider = ({ children }) => {
     (id, patch) => {
       setStore((prev) => ({
         ...prev,
-        skills: (prev.skills || []).map((c) => (c.id === id ? { ...c, ...patch } : c)),
+        skills: prev.skills.map((c) => (c.id === id ? { ...c, ...patch } : c)),
       }));
       debounceApi(`skill-${id}`, () =>
         apiRequest(`/admin/skills/${id}`, { method: 'PATCH', body: patch })
@@ -358,7 +375,7 @@ export const CrmProvider = ({ children }) => {
     (id) => {
       setStore((prev) => ({
         ...prev,
-        skills: (prev.skills || []).filter((c) => c.id !== id),
+        skills: prev.skills.filter((c) => c.id !== id),
       }));
       apiRequest(`/admin/skills/${id}`, { method: 'DELETE' }).catch((err) =>
         notify(err.message, 'error')
@@ -373,7 +390,9 @@ export const CrmProvider = ({ children }) => {
     (updater) => {
       setStore((prev) => {
         const nextCfg =
-          typeof updater === 'function' ? updater(prev.siteConfig) : { ...prev.siteConfig, ...updater };
+          typeof updater === 'function'
+            ? updater(prev.siteConfig)
+            : { ...prev.siteConfig, ...updater };
         debounceApi('site-config', () =>
           apiRequest('/admin/site-config', { method: 'PUT', body: nextCfg })
         );
@@ -417,22 +436,41 @@ export const CrmProvider = ({ children }) => {
     [debounceApi]
   );
 
-  const exportStore = useCallback(() => crmStorage.exportJson(store), [store]);
-  const importStore = useCallback((jsonText) => {
-    const next = crmStorage.validateAndImport(jsonText);
-    setStore(next);
-    notify('Backup imported locally', 'success');
+  const saveSiteConfigNow = useCallback(async () => {
+    if (timersRef.current['site-config']) {
+      clearTimeout(timersRef.current['site-config']);
+      delete timersRef.current['site-config'];
+    }
+    try {
+      await apiRequest('/admin/site-config', {
+        method: 'PUT',
+        body: storeRef.current.siteConfig,
+      });
+      notify('Saved directly to MongoDB', 'success');
+    } catch (err) {
+      notify(err.message || 'Save failed', 'error');
+    }
   }, [notify]);
+
+  const exportStore = useCallback(() => crmStorage.exportJson(store), [store]);
+  const importStore = useCallback(
+    (jsonText) => {
+      const next = crmStorage.validateAndImport(jsonText);
+      setStore(next);
+      notify('Backup imported locally', 'success');
+    },
+    [notify]
+  );
   const resetStore = useCallback(() => {
-    const next = crmStorage.reset();
-    setStore(next);
-    notify('Reset local preview cache');
+    localStorage.removeItem('sumit_portfolio_crm_v1');
+    notify('Cleared local cache');
   }, [notify]);
 
   return (
     <CrmContext.Provider
       value={{
         store,
+        loading,
         dbConnected,
         toast,
         notify,
@@ -457,6 +495,7 @@ export const CrmProvider = ({ children }) => {
         deleteSkillCategory,
         updateSiteConfig,
         updatePersonalInfo,
+        saveSiteConfigNow,
         exportStore,
         importStore,
         resetStore,

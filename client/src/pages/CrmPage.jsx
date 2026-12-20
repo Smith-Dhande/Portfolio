@@ -13,7 +13,7 @@ import { PersonalInfoView } from '../crm/views/PersonalInfoView';
 import { SettingsView } from '../crm/views/SettingsView';
 
 const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
-  const { toast } = useCrm();
+  const { toast, loading } = useCrm();
   const [activeView, setActiveView] = useState('dashboard');
   const [viewMeta, setViewMeta] = useState({});
   const [collapsed, setCollapsed] = useState(false);
@@ -82,29 +82,37 @@ const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
 
         {/* Main Scrollable Content Canvas */}
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 lg:pb-10 max-w-[1440px] w-full mx-auto">
-          {activeView === 'dashboard' && <DashboardView />}
-          {activeView === 'content' && (
-            <ManageContentView
-              key={`content-${viewMeta.navKey || 'init'}`}
-              initialTab={viewMeta.tab || 'projects'}
-              initialSelectId={viewMeta.selectId || null}
-            />
-          )}
-          {activeView === 'inbox' && (
-            <MailsLeadsView
-              key={`inbox-${viewMeta.navKey || 'init'}`}
-              initialMode={viewMeta.mode || 'mails'}
-              initialSelectId={viewMeta.selectId || null}
-              initialSearch={viewMeta.search || ''}
-            />
-          )}
-          {activeView === 'personal' && <PersonalInfoView />}
-          {activeView === 'settings' && (
-            <SettingsView
-              session={session}
-              onSessionUpdated={onSessionUpdated}
-              onLogout={onLogout}
-            />
+          {loading && activeView !== 'dashboard' ? (
+            <div className="py-20 text-center font-mono text-xs uppercase tracking-widest text-text-secondary">
+              Loading live MongoDB workspace...
+            </div>
+          ) : (
+            <>
+              {activeView === 'dashboard' && <DashboardView />}
+              {activeView === 'content' && (
+                <ManageContentView
+                  key={`content-${viewMeta.navKey || 'init'}`}
+                  initialTab={viewMeta.tab || 'projects'}
+                  initialSelectId={viewMeta.selectId || null}
+                />
+              )}
+              {activeView === 'inbox' && (
+                <MailsLeadsView
+                  key={`inbox-${viewMeta.navKey || 'init'}`}
+                  initialMode={viewMeta.mode || 'mails'}
+                  initialSelectId={viewMeta.selectId || null}
+                  initialSearch={viewMeta.search || ''}
+                />
+              )}
+              {activeView === 'personal' && <PersonalInfoView />}
+              {activeView === 'settings' && (
+                <SettingsView
+                  session={session}
+                  onSessionUpdated={onSessionUpdated}
+                  onLogout={onLogout}
+                />
+              )}
+            </>
           )}
         </main>
       </div>

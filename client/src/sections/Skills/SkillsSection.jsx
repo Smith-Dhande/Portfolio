@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { skillsData } from '../../data/skillsData';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal, Cpu, Database, Wrench, ShieldCheck, ChevronDown } from 'lucide-react';
 
 export const SkillsSection = () => {
+  const { skills: skillsData } = usePortfolioData();
   const [selectedCategory, setSelectedCategory] = useState(0);
   const [mobileOpenIndex, setMobileOpenIndex] = useState(0);
+  const activeCat = skillsData[selectedCategory] || skillsData[0];
 
   const getCategoryIcon = (index) => {
     switch (index) {
@@ -188,48 +190,50 @@ export const SkillsSection = () => {
         </div>
 
         {/* Right Active Category Detail Canvas (7 Cols) */}
-        <div className="lg:col-span-7 rounded-3xl bg-bg-secondary border border-border p-8 sm:p-10 relative overflow-hidden">
-          {/* Subtle Corner watermark */}
-          <div className="absolute top-4 right-6 text-6xl font-editorial-impact text-bg-tertiary dark:text-[#252525] select-none pointer-events-none">
-            0{selectedCategory + 1}
-          </div>
+        {activeCat && (
+          <div className="lg:col-span-7 rounded-3xl bg-bg-secondary border border-border p-8 sm:p-10 relative overflow-hidden">
+            {/* Subtle Corner watermark */}
+            <div className="absolute top-4 right-6 text-6xl font-editorial-impact text-bg-tertiary dark:text-[#252525] select-none pointer-events-none">
+              0{selectedCategory + 1}
+            </div>
 
-          <div className="mb-6">
-            <span className="text-xs font-mono uppercase tracking-widest text-accent-blue block mb-1">
-              Category Focus
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-editorial-headline text-text mb-3">
-              {skillsData[selectedCategory].category}
-            </h3>
-            <p className="text-sm text-text-secondary leading-relaxed font-sans max-w-xl">
-              {skillsData[selectedCategory].description}
-            </p>
-          </div>
+            <div className="mb-6">
+              <span className="text-xs font-mono uppercase tracking-widest text-accent-blue block mb-1">
+                Category Focus
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-editorial-headline text-text mb-3">
+                {activeCat.category}
+              </h3>
+              <p className="text-sm text-text-secondary leading-relaxed font-sans max-w-xl">
+                {activeCat.description}
+              </p>
+            </div>
 
-          {/* Skill Pills Matrix */}
-          <div className="pt-6 border-t border-border">
-            <span className="text-xs font-mono uppercase tracking-widest text-accent-blue block mb-4">
-              Technologies &amp; Frameworks
-            </span>
-            <div className="flex flex-wrap gap-2.5">
-              {skillsData[selectedCategory].skills.map((skill) => (
-                <div
-                  key={skill.name}
-                  className={`px-4 py-2 rounded-xl border transition-all duration-200 flex items-center gap-2 ${
-                    skill.highlight
-                      ? 'bg-bg text-text border-accent-blue shadow-sm'
-                      : 'bg-bg text-text border-border hover:border-accent-blue'
-                  }`}
-                >
-                  <span className="text-xs font-medium">{skill.name}</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg-tertiary text-text-secondary font-medium">
-                    {skill.level}
-                  </span>
-                </div>
-              ))}
+            {/* Skill Pills Matrix */}
+            <div className="pt-6 border-t border-border">
+              <span className="text-xs font-mono uppercase tracking-widest text-accent-blue block mb-4">
+                Technologies &amp; Frameworks
+              </span>
+              <div className="flex flex-wrap gap-2.5">
+                {activeCat.skills.map((skill) => (
+                  <div
+                    key={skill.name}
+                    className={`px-4 py-2 rounded-xl border transition-all duration-200 flex items-center gap-2 ${
+                      skill.highlight
+                        ? 'bg-bg text-text border-accent-blue shadow-sm'
+                        : 'bg-bg text-text border-border hover:border-accent-blue'
+                    }`}
+                  >
+                    <span className="text-xs font-medium">{skill.name}</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg-tertiary text-text-secondary font-medium">
+                      {skill.level}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

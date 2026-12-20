@@ -1,4 +1,4 @@
-import { clientCollaborationsData } from '../../data/clientCollaborationsData';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 import { Handshake, ExternalLink, ShieldCheck } from 'lucide-react';
 
 const ClientCard = ({ client }) => (
@@ -7,10 +7,12 @@ const ClientCard = ({ client }) => (
       {/* Top Row: Year & Verified Tag */}
       <div className="flex items-center justify-between text-[11px] font-mono text-text-secondary mb-2">
         <span className="font-semibold text-text">{client.year}</span>
-        <span className="flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold font-mono">
-          <ShieldCheck size={12} />
-          <span>Verified</span>
-        </span>
+        {client.verified !== false && (
+          <span className="flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold font-mono">
+            <ShieldCheck size={12} />
+            <span>Verified</span>
+          </span>
+        )}
       </div>
 
       {/* Client Title */}
@@ -72,6 +74,7 @@ const ClientMarqueeStrip = ({ clients, direction = 'ltr', label }) => {
 };
 
 export const ClientsSection = () => {
+  const { clientCollaborations: clientCollaborationsData } = usePortfolioData();
   const midpoint = Math.ceil(clientCollaborationsData.length / 2);
   const topStripClients = clientCollaborationsData.slice(0, midpoint);
   const bottomStripClients = clientCollaborationsData.slice(midpoint);

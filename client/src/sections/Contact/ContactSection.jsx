@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Mail, Phone, Linkedin, Github, Send, CheckCircle, MapPin } from 'lucide-react';
 import { apiRequest } from '../../lib/apiClient';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 
 export const ContactSection = () => {
+  const { siteConfig } = usePortfolioData();
+  const contact = siteConfig.contact || {};
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -68,7 +71,10 @@ export const ContactSection = () => {
           <span>06 // Let's Connect</span>
         </div>
         <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-editorial-headline font-normal text-text max-w-3xl leading-[1.08]">
-          Have a project in mind? <span className="text-accent-blue">Let's build it right.</span>
+          {contact.headlinePrefix || 'Have a project in mind?'}{' '}
+          <span className="text-accent-blue">
+            {contact.headlineHighlight || "Let's build it right."}
+          </span>
         </h2>
       </div>
 
@@ -76,13 +82,14 @@ export const ContactSection = () => {
         {/* Left Column: Direct Contacts & Channels (5 Cols) */}
         <div className="lg:col-span-5 flex flex-col gap-4 md:gap-6">
           <p className="text-sm md:text-base text-text-secondary font-sans leading-relaxed">
-            I am always interested in discussing new full-stack development contracts, engineering roles, freelance software design, and creative tech collaborations.
+            {contact.intro ||
+              'I am always interested in discussing new full-stack development contracts, engineering roles, freelance software design, and creative tech collaborations.'}
           </p>
 
           {/* Direct Info List (compact on mobile, full size on md+) */}
           <div className="space-y-2.5 md:space-y-4 pt-1 md:pt-2">
             <a
-              href="mailto:smithdhande@gmail.com"
+              href={`mailto:${contact.email || 'smithdhande@gmail.com'}`}
               className="p-3 md:p-5 rounded-xl md:rounded-2xl bg-bg-secondary border border-border hover:border-accent-blue transition-all duration-300 flex items-center justify-between group"
             >
               <div className="flex items-center gap-2.5 md:gap-3.5 min-w-0">
@@ -92,7 +99,7 @@ export const ContactSection = () => {
                 <div className="min-w-0">
                   <div className="text-[9px] md:text-[10px] font-mono uppercase tracking-wider text-text-secondary">Email</div>
                   <div className="text-xs md:text-base font-semibold text-text group-hover:text-text-secondary transition-colors truncate">
-                    smithdhande@gmail.com
+                    {contact.email || 'smithdhande@gmail.com'}
                   </div>
                 </div>
               </div>
@@ -100,7 +107,7 @@ export const ContactSection = () => {
             </a>
 
             <a
-              href="tel:+919823435583"
+              href={`tel:${(contact.phone || '+919823435583').replace(/\s+/g, '')}`}
               className="p-3 md:p-5 rounded-xl md:rounded-2xl bg-bg-secondary border border-border hover:border-accent-blue transition-all duration-300 flex items-center justify-between group"
             >
               <div className="flex items-center gap-2.5 md:gap-3.5 min-w-0">
@@ -110,7 +117,7 @@ export const ContactSection = () => {
                 <div className="min-w-0">
                   <div className="text-[9px] md:text-[10px] font-mono uppercase tracking-wider text-text-secondary">Direct Phone</div>
                   <div className="text-xs md:text-base font-semibold text-text group-hover:text-text-secondary transition-colors">
-                    +91 9823435583
+                    {contact.phone || '+91 9823435583'}
                   </div>
                 </div>
               </div>
@@ -124,7 +131,7 @@ export const ContactSection = () => {
               <div className="min-w-0">
                 <div className="text-[9px] md:text-[10px] font-mono uppercase tracking-wider text-text-secondary">Location</div>
                 <div className="text-xs md:text-sm font-semibold text-text">
-                  Amravati, Maharashtra, India
+                  {contact.location || 'Amravati, Maharashtra, India'}
                 </div>
               </div>
             </div>
@@ -133,7 +140,7 @@ export const ContactSection = () => {
           {/* Social Links Matrix */}
           <div className="pt-1 md:pt-4 flex items-center gap-2.5 md:gap-3">
             <a
-              href="https://github.com/Smith-Dhande"
+              href={contact.githubUrl || 'https://github.com/Smith-Dhande'}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 py-2.5 md:py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-accent-blue transition-colors"
@@ -142,7 +149,7 @@ export const ContactSection = () => {
               <span>GitHub</span>
             </a>
             <a
-              href="https://linkedin.com/in/sumit-dhande"
+              href={contact.linkedinUrl || 'https://linkedin.com/in/sumit-dhande'}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 py-2.5 md:py-3 px-4 rounded-xl bg-bg-secondary border border-border text-text font-mono text-xs flex items-center justify-center gap-2 hover:border-accent-blue transition-colors"
@@ -161,7 +168,7 @@ export const ContactSection = () => {
             </h3>
             <span className="text-[11px] md:text-xs font-mono text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500 animate-pulse" />
-              Replies within 24h
+              {contact.responseWindow || 'Replies within 24h'}
             </span>
           </div>
 

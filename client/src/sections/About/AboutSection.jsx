@@ -1,56 +1,18 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, Compass } from 'lucide-react';
-
-const ABOUT_MODES = {
-  day: {
-    id: 'day',
-    pillLabel: 'By Day · Engineer',
-    watermark: 'ENGINEER',
-    eyebrow: '01 // Engineering Practice',
-    statement:
-      'Precision software built for real workflows clean APIs, sub-second pages, and dependable architecture.',
-    summary: (
-      <>
-        I am <strong className="text-text font-semibold">Sumit Vijay Dhande</strong> from
-        Amravati, Maharashtra &mdash; currently in my Final year of B.E. Information Technology at{' '}
-        <strong className="text-text font-semibold">PRMCEAM Badnera</strong> (CGPA 7.75/10),
-        building production MERN web platforms as an intern at ClickInnovate Pvt. Ltd.
-      </>
-    ),
-    specs: [
-      { key: 'Current Role', value: 'MERN Stack Intern · ClickInnovate' },
-      { key: 'Core Stack', value: 'React · Node.js · Express · MongoDB' },
-      { key: 'Benchmark', value: '100/100 Lighthouse & Clean REST' },
-    ],
-  },
-  heart: {
-    id: 'heart',
-    pillLabel: 'By Heart · Builder',
-    watermark: 'BUILDER',
-    eyebrow: '02 // Craft & Curiosity',
-    statement:
-      'Practical software is never about overcomplication it is about crafting calm tools that respect user attention.',
-    summary: (
-      <>
-        Beyond daily client work, I love crafting privacy-first desktop software like{' '}
-        <strong className="text-text font-semibold">BS Code IDE</strong> with embedded local LLM
-        intelligence via <strong className="text-text font-semibold">Ollama</strong> &amp;{' '}
-        <strong className="text-text font-semibold">Electron</strong>, grounded in Cisco
-        cybersecurity principles and editorial interface craft.
-      </>
-    ),
-    specs: [
-      { key: 'Desktop Craft', value: 'BS Code IDE · Electron & Monaco' },
-      { key: 'Offline AI', value: 'Local LLM Workflows via Ollama' },
-      { key: 'Security', value: 'Cisco Networking Academy Certified' },
-    ],
-  },
-};
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 
 export const AboutSection = () => {
+  const { siteConfig } = usePortfolioData();
   const [mode, setMode] = useState('day'); // 'day' | 'heart'
-  const active = ABOUT_MODES[mode];
+  const dayData = siteConfig.about?.day || {};
+  const heartData = siteConfig.about?.heart || {};
+  const active = mode === 'day' ? { id: 'day', ...dayData } : { id: 'heart', ...heartData };
+  const modesList = [
+    { id: 'day', ...dayData },
+    { id: 'heart', ...heartData },
+  ];
 
   return (
     <section
@@ -113,7 +75,7 @@ export const AboutSection = () => {
           aria-label="Toggle perspective between Engineer by Day and Builder by Heart"
           className="inline-flex items-center p-1 rounded-full bg-bg-secondary border border-border self-start lg:self-auto"
         >
-          {Object.values(ABOUT_MODES).map((item) => {
+          {modesList.map((item) => {
             const isSelected = mode === item.id;
             return (
               <button
@@ -188,11 +150,14 @@ export const AboutSection = () => {
           <div className="flex items-center gap-2.5">
             <Compass size={15} className="text-accent-blue shrink-0" />
             <span>
-              &ldquo;Crafting digital tools with care, clarity, and uncompromising standards.&rdquo;
+              &ldquo;
+              {siteConfig.about?.quote ||
+                'Crafting digital tools with care, clarity, and uncompromising standards.'}
+              &rdquo;
             </span>
           </div>
           <span className="text-[11px] uppercase tracking-[0.14em] text-text-muted">
-            PRMCEAM &rsquo;27 &middot; Amravati, India
+            {siteConfig.about?.credentialTag || "PRMCEAM '27 · Amravati, India"}
           </span>
         </div>
       </div>

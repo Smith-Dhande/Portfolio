@@ -1,6 +1,8 @@
 import { ArrowUp } from 'lucide-react';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 
 export const Footer = () => {
+  const { siteConfig } = usePortfolioData();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -11,7 +13,10 @@ export const Footer = () => {
         {/* Left */}
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
           <span className="text-text font-semibold uppercase tracking-wider">
-            © 2026 <span className="text-accent-blue">Sumit Vijay Dhande</span>
+            © {new Date().getFullYear()}{' '}
+            <span className="text-accent-blue">
+              {siteConfig.personal?.fullName || 'Sumit Vijay Dhande'}
+            </span>
           </span>
           <span className="hidden sm:inline text-border">•</span>
           <span>Crafted with React, Tailwind & Motion</span>
@@ -19,7 +24,10 @@ export const Footer = () => {
 
         {/* Center / Time Zone */}
         <div className="flex items-center gap-2 text-text-muted">
-          <span>Amravati, India (IST / UTC+5:30)</span>
+          <span>
+            {siteConfig.personal?.location || 'Amravati, India'} (
+            {siteConfig.personal?.timezone || 'IST / UTC+5:30'})
+          </span>
         </div>
 
         {/* Right / Scroll Top */}

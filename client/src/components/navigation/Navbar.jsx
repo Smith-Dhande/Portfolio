@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { PullCordSwitch } from '../theme-switch/PullCordSwitch';
 import { Link, useLocation } from 'react-router-dom';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 
 export const Navbar = () => {
+  const { siteConfig } = usePortfolioData();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
@@ -52,10 +54,17 @@ export const Navbar = () => {
             className="flex flex-col justify-center focus:outline-none group select-none"
           >
             <span className="font-editorial-headline italic text-xl sm:text-2xl text-text group-hover:text-accent-blue transition-colors leading-none tracking-tight">
-              Sumit Dhande
+              {siteConfig.personal?.fullName
+                ? `${siteConfig.personal.firstName || 'Sumit'} ${
+                    siteConfig.personal.lastName
+                      ? siteConfig.personal.lastName.charAt(0) +
+                        siteConfig.personal.lastName.slice(1).toLowerCase()
+                      : 'Dhande'
+                  }`
+                : 'Sumit Dhande'}
             </span>
             <span className="font-editorial-impact text-[11px] sm:text-xs tracking-wider uppercase text-accent-blue group-hover:text-accent-blue-hover transition-colors mt-0.5 leading-none">
-              Full-Stack Developer
+              {siteConfig.hero?.roleTitle || siteConfig.personal?.roleTitle || 'Full-Stack Developer'}
             </span>
           </Link>
 

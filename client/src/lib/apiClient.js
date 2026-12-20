@@ -8,6 +8,7 @@ export async function apiRequest(path, options = {}) {
   };
 
   const res = await fetch(`${API_BASE}${path}`, {
+    cache: 'no-store',
     ...options,
     headers,
     credentials: 'include',

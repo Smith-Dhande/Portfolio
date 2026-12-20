@@ -61,7 +61,9 @@ router.get('/summary', requireAuth, async (req, res, next) => {
       .sort({ createdAt: 1 })
       .lean();
 
-    const views = events.filter((e) => e.type === 'view').length;
+    const viewEvents = events.filter((e) => e.type === 'view' && e.label !== 'Session End');
+    const sessionEvents = events.filter((e) => e.type === 'view' && e.label === 'Session End');
+    const views = viewEvents.length;
     const clicks = events.filter((e) => e.type === 'click').length;
     const inquiries = events.filter((e) => e.type === 'inquiry').length;
     const uniqueVisitors = new Set(events.map((e) => e.visitorHash)).size;
@@ -90,12 +92,13 @@ router.get('/summary', requireAuth, async (req, res, next) => {
         clicks: 0,
         visitorsSet: new Set(),
         bounced: 0,
-        totalViews: 0,
+        totalSessions: 0,
       };
       cur.visitorsSet.add(e.visitorHash);
-      if (e.type === 'view') {
+      if (e.type === 'view' && e.label !== 'Session End') {
         cur.views += 1;
-        cur.totalViews += 1;
+      } else if (e.type === 'view' && e.label === 'Session End') {
+        cur.totalSessions += 1;
         if (e.bounced) cur.bounced += 1;
       } else if (e.type === 'click') {
         cur.clicks += 1;
@@ -110,10 +113,15 @@ router.get('/summary', requireAuth, async (req, res, next) => {
       clicks: b.clicks,
     }));
 
-    const bounceTrend = Array.from(bucketMap.values()).map((b) => ({
-      label: b.label,
-      rate: b.totalViews > 0 ? Math.round((b.bounced / b.totalViews) * 100) : 0,
-    }));
+    const bounceTrend = Array.from(bucketMap.values()).map((b) => {
+      const denom = b.totalSessions || b.views;
+      return {
+        label: b.label,
+        rate: denom > 0 ? Math.round((b.bounced / denom) * 100) : 0,
+      };
+    });
+
+    void sessionEvents;
 
     // Project clicks vs views
     const projMap = new Map();

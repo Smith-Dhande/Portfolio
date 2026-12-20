@@ -24,12 +24,38 @@ import {
   Mail,
   TrendingUp,
 } from 'lucide-react';
-import { ANALYTICS_SNAPSHOTS } from '../services/crmSeedData';
 import { formatCompact } from '../utils/crmConstants';
 import { useTheme } from '../../context/ThemeContext';
 import { apiRequest } from '../../lib/apiClient';
 
 const RANGES = ['7D', '30D', '90D', '1Y'];
+
+const EMPTY_SUMMARY = {
+  kpis: {
+    views: 0,
+    viewsDelta: 'Live',
+    uniqueVisitors: 0,
+    visitorsDelta: 'Live',
+    clicks: 0,
+    clicksDelta: 'Live',
+    ctr: '0.0%',
+    ctrDelta: 'CTR',
+    avgSession: '0m 00s',
+    sessionDelta: 'Avg',
+    inquiries: 0,
+    inquiriesDelta: 'DB',
+  },
+  traffic: [],
+  projectClicks: [],
+  sources: [],
+  devices: [
+    { name: 'Desktop', value: 0 },
+    { name: 'Mobile', value: 0 },
+    { name: 'Tablet', value: 0 },
+  ],
+  ctaBreakdown: [],
+  bounceTrend: [],
+};
 
 const CustomTooltip = ({ active, payload, label, suffix = '' }) => {
   if (!active || !payload || payload.length === 0) return null;
@@ -68,26 +94,26 @@ export const DashboardView = () => {
   const [showVisitors, setShowVisitors] = useState(true);
   const [showClicks, setShowClicks] = useState(true);
   const [liveData, setLiveData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     apiRequest(`/analytics/summary?range=${range}`)
       .then((res) => {
-        if (active && res && res.kpis && (res.kpis.views > 0 || res.kpis.clicks > 0)) {
-          setLiveData(res);
-        } else if (active) {
-          setLiveData(null);
-        }
+        if (active && res) setLiveData(res);
       })
       .catch(() => {
         if (active) setLiveData(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
   }, [range]);
 
-  const data = liveData?.range === range ? liveData : ANALYTICS_SNAPSHOTS[range];
+  const data = liveData || EMPTY_SUMMARY;
 
   const palette = useMemo(() => {
     const isDark = theme === 'dark';
@@ -157,9 +183,9 @@ export const DashboardView = () => {
             Portfolio Analytics Dashboard
           </h1>
           <p className="text-xs text-text-secondary mt-1">
-            {liveData?.range === range
-              ? 'Live telemetry aggregated directly from MongoDB.'
-              : 'Sample telemetry preview — start Server & seed MongoDB for live analytics.'}
+            {loading
+              ? 'Loading live analytics from MongoDB...'
+              : '100% real-time telemetry aggregated directly from MongoDB.'}
           </p>
         </div>
 

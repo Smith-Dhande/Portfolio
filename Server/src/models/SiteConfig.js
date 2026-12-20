@@ -60,6 +60,8 @@ const siteConfigSchema = new mongoose.Schema(
     about: {
       day: { type: aboutModeSchema, default: () => ({}) },
       heart: { type: aboutModeSchema, default: () => ({}) },
+      quote: { type: String, default: '' },
+      credentialTag: { type: String, default: '' },
     },
     contact: {
       headlinePrefix: { type: String, default: '' },

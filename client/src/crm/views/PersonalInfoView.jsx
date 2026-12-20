@@ -11,7 +11,7 @@ import {
 import { useCrm } from '../context/CrmContext';
 
 export const PersonalInfoView = () => {
-  const { store, updatePersonalInfo, notify } = useCrm();
+  const { store, updatePersonalInfo, saveSiteConfigNow } = useCrm();
   const info = store.siteConfig?.personal || {};
 
   const updateField = (key, value) => {
@@ -36,7 +36,7 @@ export const PersonalInfoView = () => {
 
         <button
           type="button"
-          onClick={() => notify('Personal info saved & synced across CMS', 'success')}
+          onClick={saveSiteConfigNow}
           className="px-4 py-2 rounded-xl bg-accent-blue text-white text-xs font-mono uppercase tracking-wider hover:bg-accent-blue-hover inline-flex items-center gap-1.5 self-start sm:self-auto"
         >
           <CheckCircle2 size={14} />
