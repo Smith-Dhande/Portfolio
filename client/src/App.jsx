@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
+import { PortfolioDataProvider } from './context/PortfolioDataContext';
 import { SmoothScroll } from './components/smooth-scroll/SmoothScroll';
 import { Navbar } from './components/navigation/Navbar';
 import { IntroOverlay } from './components/intro/IntroOverlay';
@@ -31,17 +32,19 @@ const AppShell = ({ showIntro, onIntroComplete }) => {
   }
 
   return (
-    <SmoothScroll>
-      <div className="min-h-screen bg-bg text-text relative selection:bg-accent-blue/30 selection:text-text">
-        {showIntro && <IntroOverlay onComplete={onIntroComplete} />}
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/project/:id" element={<ProjectDetail />} />
-          <Route path="*" element={<Home />} />
-        </Routes>
-      </div>
-    </SmoothScroll>
+    <PortfolioDataProvider>
+      <SmoothScroll>
+        <div className="min-h-screen bg-bg text-text relative selection:bg-accent-blue/30 selection:text-text">
+          {showIntro && <IntroOverlay onComplete={onIntroComplete} />}
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/project/:id" element={<ProjectDetail />} />
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </div>
+      </SmoothScroll>
+    </PortfolioDataProvider>
   );
 };
 

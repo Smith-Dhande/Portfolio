@@ -1,21 +1,9 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { crmStorage } from '../services/crmStorage';
+import { apiRequest } from '../../lib/apiClient';
 import { toRoman } from '../utils/crmConstants';
 
 const CrmContext = createContext(null);
-
-const makeId = (prefix) =>
-  `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-
-const formatStamp = () => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  return `${y}-${m}-${d} ${hh}:${mm}`;
-};
 
 const reindexChapters = (chapters) =>
   chapters.map((ch, idx) => ({
@@ -28,10 +16,8 @@ const reindexChapters = (chapters) =>
 export const CrmProvider = ({ children }) => {
   const [store, setStore] = useState(() => crmStorage.load());
   const [toast, setToast] = useState(null);
-
-  useEffect(() => {
-    crmStorage.save(store);
-  }, [store]);
+  const [dbConnected, setDbConnected] = useState(false);
+  const timersRef = useRef({});
 
   const notify = useCallback((message, tone = 'info') => {
     setToast({ id: Date.now(), message, tone });
@@ -43,316 +29,365 @@ export const CrmProvider = ({ children }) => {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // ── Mails ──
-  const addMail = useCallback((mail) => {
-    const entry = {
-      id: makeId('mail'),
-      fromName: mail.fromName?.trim() || 'Unknown Sender',
-      fromEmail: mail.fromEmail?.trim() || '',
-      subject: mail.subject?.trim() || 'New Inquiry',
-      preview: (mail.body || mail.preview || '').slice(0, 120),
-      body: mail.body || '',
-      date: formatStamp(),
-      read: false,
-      starred: false,
-      tag: mail.tag || 'Inquiry',
-      linkedLeadId: mail.linkedLeadId || null,
-    };
-    setStore((prev) => ({
-      ...prev,
-      mails: [entry, ...(prev.mails || [])],
-    }));
-    notify('Message saved to inbox');
+  // Debounced PATCH helper so inline typing stays silky smooth without hammering MongoDB
+  const debounceApi = useCallback((key, fn, delay = 450) => {
+    if (timersRef.current[key]) clearTimeout(timersRef.current[key]);
+    timersRef.current[key] = setTimeout(() => {
+      fn().catch((err) => notify(err.message || 'Sync failed', 'error'));
+    }, delay);
   }, [notify]);
 
-  const updateMail = useCallback((id, patch) => {
-    setStore((prev) => ({
-      ...prev,
-      mails: (prev.mails || []).map((m) => (m.id === id ? { ...m, ...patch } : m)),
-    }));
+  // Load live data from MongoDB on mount
+  useEffect(() => {
+    let active = true;
+    apiRequest('/admin/bootstrap')
+      .then((data) => {
+        if (!active || !data) return;
+        setDbConnected(true);
+        setStore((prev) => ({
+          ...prev,
+          siteConfig: data.siteConfig
+            ? {
+                ...prev.siteConfig,
+                ...data.siteConfig,
+                personal: { ...prev.siteConfig.personal, ...(data.siteConfig.personal || {}) },
+                hero: { ...prev.siteConfig.hero, ...(data.siteConfig.hero || {}) },
+                about: { ...prev.siteConfig.about, ...(data.siteConfig.about || {}) },
+                contact: { ...prev.siteConfig.contact, ...(data.siteConfig.contact || {}) },
+              }
+            : prev.siteConfig,
+          projects: Array.isArray(data.projects) ? data.projects : prev.projects,
+          journeyChapters: Array.isArray(data.journeyChapters)
+            ? data.journeyChapters
+            : prev.journeyChapters,
+          clientCollaborations: Array.isArray(data.clientCollaborations)
+            ? data.clientCollaborations
+            : prev.clientCollaborations,
+          skills: Array.isArray(data.skills) ? data.skills : prev.skills,
+          mails: Array.isArray(data.mails) ? data.mails : prev.mails,
+          leads: Array.isArray(data.leads) ? data.leads : prev.leads,
+        }));
+      })
+      .catch(() => {
+        if (active) setDbConnected(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const deleteMail = useCallback((id) => {
-    setStore((prev) => ({
-      ...prev,
-      mails: (prev.mails || []).filter((m) => m.id !== id),
-    }));
-    notify('Message deleted');
-  }, [notify]);
+  // Persist local mirror for instant load
+  useEffect(() => {
+    crmStorage.save(store);
+  }, [store]);
+
+  // ── Mails ──
+  const updateMail = useCallback(
+    (id, patch) => {
+      setStore((prev) => ({
+        ...prev,
+        mails: (prev.mails || []).map((m) => (m.id === id ? { ...m, ...patch } : m)),
+      }));
+      apiRequest(`/admin/mails/${id}`, { method: 'PATCH', body: patch }).catch((err) =>
+        notify(err.message, 'error')
+      );
+    },
+    [notify]
+  );
+
+  const deleteMail = useCallback(
+    (id) => {
+      setStore((prev) => ({
+        ...prev,
+        mails: (prev.mails || []).filter((m) => m.id !== id),
+      }));
+      apiRequest(`/admin/mails/${id}`, { method: 'DELETE' }).catch((err) =>
+        notify(err.message, 'error')
+      );
+      notify('Message deleted');
+    },
+    [notify]
+  );
+
+  const convertMailToLead = useCallback(
+    async (mailId) => {
+      try {
+        const { mail, lead } = await apiRequest(`/admin/mails/${mailId}/promote`, {
+          method: 'POST',
+        });
+        setStore((prev) => ({
+          ...prev,
+          mails: prev.mails.map((m) => (m.id === mailId ? mail : m)),
+          leads: [lead, ...(prev.leads || []).filter((l) => l.id !== lead.id)],
+        }));
+        notify('Promoted email to Leads pipeline', 'success');
+      } catch (err) {
+        notify(err.message || 'Could not promote mail', 'error');
+      }
+    },
+    [notify]
+  );
 
   // ── Leads ──
-  const addLead = useCallback((lead) => {
-    const entry = {
-      id: makeId('lead'),
-      title: lead.title?.trim() || 'New Project Inquiry',
-      contactName: lead.contactName?.trim() || 'New Contact',
-      company: lead.company?.trim() || '',
-      email: lead.email?.trim() || '',
-      phone: lead.phone?.trim() || '',
-      source: lead.source || 'Portfolio Contact',
-      stage: lead.stage || 'New',
-      budget: Number(lead.budget) || 0,
-      probability: Number(lead.probability ?? 30),
-      nextFollowUp: lead.nextFollowUp || new Date().toISOString().slice(0, 10),
-      notes: lead.notes || '',
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-    setStore((prev) => ({
-      ...prev,
-      leads: [entry, ...(prev.leads || [])],
-    }));
-    notify('Lead added', 'success');
-    return entry;
-  }, [notify]);
+  const addLead = useCallback(
+    async (lead) => {
+      try {
+        const created = await apiRequest('/admin/leads', { method: 'POST', body: lead });
+        setStore((prev) => ({ ...prev, leads: [created, ...(prev.leads || [])] }));
+        notify('Lead saved to MongoDB', 'success');
+        return created;
+      } catch (err) {
+        notify(err.message, 'error');
+        return null;
+      }
+    },
+    [notify]
+  );
 
-  const updateLead = useCallback((id, patch) => {
-    setStore((prev) => ({
-      ...prev,
-      leads: (prev.leads || []).map((l) => (l.id === id ? { ...l, ...patch } : l)),
-    }));
-  }, []);
-
-  const deleteLead = useCallback((id) => {
-    setStore((prev) => ({
-      ...prev,
-      leads: (prev.leads || []).filter((l) => l.id !== id),
-    }));
-    notify('Lead deleted');
-  }, [notify]);
-
-  const convertMailToLead = useCallback((mailId) => {
-    let created = false;
-    setStore((prev) => {
-      const mail = (prev.mails || []).find((m) => m.id === mailId);
-      if (!mail || mail.linkedLeadId) return prev;
-      created = true;
-      const newLead = {
-        id: makeId('lead'),
-        title: mail.subject || 'Website Inquiry',
-        contactName: mail.fromName || 'Contact',
-        company: '',
-        email: mail.fromEmail || '',
-        phone: '',
-        source: 'Portfolio Contact',
-        stage: 'New',
-        budget: 0,
-        probability: 30,
-        nextFollowUp: new Date().toISOString().slice(0, 10),
-        notes: mail.body || mail.preview || '',
-        createdAt: new Date().toISOString().slice(0, 10),
-      };
-      return {
+  const updateLead = useCallback(
+    (id, patch) => {
+      setStore((prev) => ({
         ...prev,
-        leads: [newLead, ...(prev.leads || [])],
-        mails: (prev.mails || []).map((m) =>
-          m.id === mailId ? { ...m, read: true, linkedLeadId: newLead.id } : m
+        leads: (prev.leads || []).map((l) => (l.id === id ? { ...l, ...patch } : l)),
+      }));
+      debounceApi(`lead-${id}`, () =>
+        apiRequest(`/admin/leads/${id}`, { method: 'PATCH', body: patch })
+      );
+    },
+    [debounceApi]
+  );
+
+  const deleteLead = useCallback(
+    (id) => {
+      setStore((prev) => ({
+        ...prev,
+        leads: (prev.leads || []).filter((l) => l.id !== id),
+      }));
+      apiRequest(`/admin/leads/${id}`, { method: 'DELETE' }).catch((err) =>
+        notify(err.message, 'error')
+      );
+      notify('Lead deleted');
+    },
+    [notify]
+  );
+
+  // ── Journey Chapters ──
+  const addJourneyChapter = useCallback(
+    async (chapter = {}) => {
+      try {
+        const list = await apiRequest('/admin/journey', { method: 'POST', body: chapter });
+        setStore((prev) => ({ ...prev, journeyChapters: list }));
+        notify('Chapter added to MongoDB', 'success');
+        return list[list.length - 1]?.id || '';
+      } catch (err) {
+        notify(err.message, 'error');
+        return '';
+      }
+    },
+    [notify]
+  );
+
+  const updateJourneyChapter = useCallback(
+    (id, patch) => {
+      setStore((prev) => ({
+        ...prev,
+        journeyChapters: (prev.journeyChapters || []).map((ch) =>
+          ch.id === id ? { ...ch, ...patch } : ch
         ),
-      };
-    });
-    if (created) notify('Promoted email to Leads pipeline', 'success');
-  }, [notify]);
+      }));
+      debounceApi(`chapter-${id}`, () =>
+        apiRequest(`/admin/journey/${id}`, { method: 'PATCH', body: patch })
+      );
+    },
+    [debounceApi]
+  );
 
-  // ── Journey Book Chapters ──
-  const addJourneyChapter = useCallback((chapter = {}) => {
-    let newId = '';
-    setStore((prev) => {
-      newId = makeId('chapter');
-      const next = [
-        ...(prev.journeyChapters || []),
-        {
-          id: newId,
-          roman: 'I',
-          title: chapter.title?.trim() || 'Next Chapter Title',
-          organization: chapter.organization?.trim() || 'Organization / Milestone',
-          period: chapter.period?.trim() || '2026 – Present',
-          location: chapter.location?.trim() || 'Amravati, MH',
-          badge: chapter.badge?.trim() || 'New Chapter',
-          narrative:
-            chapter.narrative ||
-            'Describe what defined this chapter of your engineering journey, what you built, and how it shaped your craft.',
-          takeaways: chapter.takeaways || [
-            'Key milestone or measurable outcome achieved in this chapter.',
-            'Technical growth, leadership moment, or shipped product highlight.',
-          ],
-          stack: chapter.stack || ['React.js', 'Node.js'],
-          leftPageNum: '01',
-          rightPageNum: '02',
-        },
-      ];
-      return {
-        ...prev,
-        journeyChapters: reindexChapters(next),
-      };
-    });
-    notify('New Journey chapter added', 'success');
-    return newId;
-  }, [notify]);
+  const moveJourneyChapter = useCallback(
+    async (id, direction) => {
+      setStore((prev) => {
+        const list = [...(prev.journeyChapters || [])];
+        const idx = list.findIndex((c) => c.id === id);
+        const target = idx + direction;
+        if (idx < 0 || target < 0 || target >= list.length) return prev;
+        [list[idx], list[target]] = [list[target], list[idx]];
+        return { ...prev, journeyChapters: reindexChapters(list) };
+      });
+      try {
+        const list = await apiRequest(`/admin/journey/${id}/move`, {
+          method: 'POST',
+          body: { direction },
+        });
+        setStore((prev) => ({ ...prev, journeyChapters: list }));
+      } catch (err) {
+        notify(err.message, 'error');
+      }
+    },
+    [notify]
+  );
 
-  const updateJourneyChapter = useCallback((id, patch) => {
-    setStore((prev) => ({
-      ...prev,
-      journeyChapters: (prev.journeyChapters || []).map((ch) =>
-        ch.id === id ? { ...ch, ...patch } : ch
-      ),
-    }));
-  }, []);
-
-  const moveJourneyChapter = useCallback((id, direction) => {
-    setStore((prev) => {
-      const list = [...(prev.journeyChapters || [])];
-      const idx = list.findIndex((c) => c.id === id);
-      const target = idx + direction;
-      if (idx < 0 || target < 0 || target >= list.length) return prev;
-      [list[idx], list[target]] = [list[target], list[idx]];
-      return {
-        ...prev,
-        journeyChapters: reindexChapters(list),
-      };
-    });
-  }, []);
-
-  const deleteJourneyChapter = useCallback((id) => {
-    setStore((prev) => {
-      const remaining = (prev.journeyChapters || []).filter((ch) => ch.id !== id);
-      return {
-        ...prev,
-        journeyChapters: reindexChapters(remaining),
-      };
-    });
-    notify('Chapter removed');
-  }, [notify]);
+  const deleteJourneyChapter = useCallback(
+    async (id) => {
+      try {
+        const list = await apiRequest(`/admin/journey/${id}`, { method: 'DELETE' });
+        setStore((prev) => ({ ...prev, journeyChapters: list }));
+        notify('Chapter removed');
+      } catch (err) {
+        notify(err.message, 'error');
+      }
+    },
+    [notify]
+  );
 
   // ── Projects ──
-  const addProject = useCallback((proj = {}) => {
-    const id =
-      proj.id?.trim() ||
-      (proj.title || 'new-project')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '') +
-        '-' +
-        Date.now().toString(36).slice(-3);
+  const addProject = useCallback(
+    async (proj = {}) => {
+      try {
+        const created = await apiRequest('/admin/projects', { method: 'POST', body: proj });
+        setStore((prev) => ({ ...prev, projects: [created, ...(prev.projects || [])] }));
+        notify('Project created in MongoDB', 'success');
+        return created.id;
+      } catch (err) {
+        notify(err.message, 'error');
+        return null;
+      }
+    },
+    [notify]
+  );
 
-    const entry = {
-      id,
-      title: proj.title?.trim() || 'Untitled Project',
-      tagline: proj.tagline?.trim() || 'Short sharp description of what you designed and shipped.',
-      category: proj.category || 'Full-Stack Web App',
-      status: proj.status || 'In Development',
-      isFeatured: Boolean(proj.isFeatured),
-      year: proj.year || String(new Date().getFullYear()),
-      technologies: proj.technologies || ['React.js', 'Tailwind CSS', 'Node.js'],
-      liveUrl: proj.liveUrl || null,
-      githubUrl: proj.githubUrl || null,
-      image: proj.image || '/projects/trimurti-jewellers.webp',
-      aspect: proj.aspect || 'landscape',
-      overview: proj.overview || '',
-      highlights: proj.highlights || [],
-      role: proj.role || 'Full-Stack Developer',
-    };
-    setStore((prev) => ({
-      ...prev,
-      projects: [entry, ...(prev.projects || [])],
-    }));
-    notify('Project added', 'success');
-    return id;
-  }, [notify]);
+  const updateProject = useCallback(
+    (id, patch) => {
+      setStore((prev) => ({
+        ...prev,
+        projects: (prev.projects || []).map((p) => (p.id === id ? { ...p, ...patch } : p)),
+      }));
+      debounceApi(`proj-${id}`, () =>
+        apiRequest(`/admin/projects/${id}`, { method: 'PATCH', body: patch })
+      );
+    },
+    [debounceApi]
+  );
 
-  const updateProject = useCallback((id, patch) => {
-    setStore((prev) => ({
-      ...prev,
-      projects: (prev.projects || []).map((p) => (p.id === id ? { ...p, ...patch } : p)),
-    }));
-  }, []);
+  const deleteProject = useCallback(
+    (id) => {
+      setStore((prev) => ({
+        ...prev,
+        projects: (prev.projects || []).filter((p) => p.id !== id),
+      }));
+      apiRequest(`/admin/projects/${id}`, { method: 'DELETE' }).catch((err) =>
+        notify(err.message, 'error')
+      );
+      notify('Project deleted');
+    },
+    [notify]
+  );
 
-  const deleteProject = useCallback((id) => {
-    setStore((prev) => ({
-      ...prev,
-      projects: (prev.projects || []).filter((p) => p.id !== id),
-    }));
-    notify('Project removed');
-  }, [notify]);
+  // ── Clients Showcase ──
+  const addShowcaseClient = useCallback(
+    async (item = {}) => {
+      try {
+        const created = await apiRequest('/admin/clients', { method: 'POST', body: item });
+        setStore((prev) => ({
+          ...prev,
+          clientCollaborations: [created, ...(prev.clientCollaborations || [])],
+        }));
+        notify('Client showcase added', 'success');
+      } catch (err) {
+        notify(err.message, 'error');
+      }
+    },
+    [notify]
+  );
 
-  // ── Client Collaborations Showcase ──
-  const addShowcaseClient = useCallback((item = {}) => {
-    const entry = {
-      id: makeId('showcase'),
-      name: item.name?.trim() || 'New Client Partner',
-      category: item.category || 'Web Application',
-      deliverable: item.deliverable || '',
-      link: item.link || null,
-      year: item.year || String(new Date().getFullYear()),
-      verified: item.verified ?? true,
-    };
-    setStore((prev) => ({
-      ...prev,
-      clientCollaborations: [entry, ...(prev.clientCollaborations || [])],
-    }));
-    notify('Client showcase added', 'success');
-  }, [notify]);
+  const updateShowcaseClient = useCallback(
+    (id, patch) => {
+      setStore((prev) => ({
+        ...prev,
+        clientCollaborations: (prev.clientCollaborations || []).map((c) =>
+          c.id === id ? { ...c, ...patch } : c
+        ),
+      }));
+      debounceApi(`client-${id}`, () =>
+        apiRequest(`/admin/clients/${id}`, { method: 'PATCH', body: patch })
+      );
+    },
+    [debounceApi]
+  );
 
-  const updateShowcaseClient = useCallback((id, patch) => {
-    setStore((prev) => ({
-      ...prev,
-      clientCollaborations: (prev.clientCollaborations || []).map((c) =>
-        c.id === id ? { ...c, ...patch } : c
-      ),
-    }));
-  }, []);
-
-  const deleteShowcaseClient = useCallback((id) => {
-    setStore((prev) => ({
-      ...prev,
-      clientCollaborations: (prev.clientCollaborations || []).filter((c) => c.id !== id),
-    }));
-    notify('Client showcase removed');
-  }, [notify]);
+  const deleteShowcaseClient = useCallback(
+    (id) => {
+      setStore((prev) => ({
+        ...prev,
+        clientCollaborations: (prev.clientCollaborations || []).filter((c) => c.id !== id),
+      }));
+      apiRequest(`/admin/clients/${id}`, { method: 'DELETE' }).catch((err) =>
+        notify(err.message, 'error')
+      );
+      notify('Client showcase removed');
+    },
+    [notify]
+  );
 
   // ── Skills ──
-  const addSkillCategory = useCallback((cat = {}) => {
-    const entry = {
-      id: makeId('skill-cat'),
-      category: cat.category?.trim() || 'New Discipline',
-      description: cat.description || '',
-      skills: [],
-    };
-    setStore((prev) => ({
-      ...prev,
-      skills: [...(prev.skills || []), entry],
-    }));
-    notify('Skill category added', 'success');
-  }, [notify]);
+  const addSkillCategory = useCallback(
+    async (cat = {}) => {
+      try {
+        const created = await apiRequest('/admin/skills', { method: 'POST', body: cat });
+        setStore((prev) => ({ ...prev, skills: [...(prev.skills || []), created] }));
+        notify('Skill category added', 'success');
+      } catch (err) {
+        notify(err.message, 'error');
+      }
+    },
+    [notify]
+  );
 
-  const updateSkillCategory = useCallback((id, patch) => {
-    setStore((prev) => ({
-      ...prev,
-      skills: (prev.skills || []).map((c) => (c.id === id ? { ...c, ...patch } : c)),
-    }));
-  }, []);
+  const updateSkillCategory = useCallback(
+    (id, patch) => {
+      setStore((prev) => ({
+        ...prev,
+        skills: (prev.skills || []).map((c) => (c.id === id ? { ...c, ...patch } : c)),
+      }));
+      debounceApi(`skill-${id}`, () =>
+        apiRequest(`/admin/skills/${id}`, { method: 'PATCH', body: patch })
+      );
+    },
+    [debounceApi]
+  );
 
-  const deleteSkillCategory = useCallback((id) => {
-    setStore((prev) => ({
-      ...prev,
-      skills: (prev.skills || []).filter((c) => c.id !== id),
-    }));
-    notify('Skill category removed');
-  }, [notify]);
+  const deleteSkillCategory = useCallback(
+    (id) => {
+      setStore((prev) => ({
+        ...prev,
+        skills: (prev.skills || []).filter((c) => c.id !== id),
+      }));
+      apiRequest(`/admin/skills/${id}`, { method: 'DELETE' }).catch((err) =>
+        notify(err.message, 'error')
+      );
+      notify('Skill category removed');
+    },
+    [notify]
+  );
 
   // ── Site Config & Personal Info ──
-  const updateSiteConfig = useCallback((updater) => {
-    setStore((prev) => ({
-      ...prev,
-      siteConfig:
-        typeof updater === 'function' ? updater(prev.siteConfig) : { ...prev.siteConfig, ...updater },
-    }));
-  }, []);
+  const updateSiteConfig = useCallback(
+    (updater) => {
+      setStore((prev) => {
+        const nextCfg =
+          typeof updater === 'function' ? updater(prev.siteConfig) : { ...prev.siteConfig, ...updater };
+        debounceApi('site-config', () =>
+          apiRequest('/admin/site-config', { method: 'PUT', body: nextCfg })
+        );
+        return { ...prev, siteConfig: nextCfg };
+      });
+    },
+    [debounceApi]
+  );
 
-  const updatePersonalInfo = useCallback((patch) => {
-    setStore((prev) => {
-      const nextPersonal = { ...prev.siteConfig.personal, ...patch };
-      return {
-        ...prev,
-        siteConfig: {
+  const updatePersonalInfo = useCallback(
+    (patch) => {
+      setStore((prev) => {
+        const nextPersonal = { ...prev.siteConfig.personal, ...patch };
+        const nextCfg = {
           ...prev.siteConfig,
           personal: nextPersonal,
           hero: {
@@ -372,33 +407,35 @@ export const CrmProvider = ({ children }) => {
             linkedinUrl: nextPersonal.linkedinUrl,
             responseWindow: nextPersonal.responseWindow,
           },
-        },
-      };
-    });
-  }, []);
+        };
+        debounceApi('site-config', () =>
+          apiRequest('/admin/site-config', { method: 'PUT', body: nextCfg })
+        );
+        return { ...prev, siteConfig: nextCfg };
+      });
+    },
+    [debounceApi]
+  );
 
-  // ── Backup / Restore ──
   const exportStore = useCallback(() => crmStorage.exportJson(store), [store]);
-
   const importStore = useCallback((jsonText) => {
     const next = crmStorage.validateAndImport(jsonText);
     setStore(next);
-    notify('Backup imported', 'success');
+    notify('Backup imported locally', 'success');
   }, [notify]);
-
   const resetStore = useCallback(() => {
     const next = crmStorage.reset();
     setStore(next);
-    notify('Restored to default portfolio data');
+    notify('Reset local preview cache');
   }, [notify]);
 
   return (
     <CrmContext.Provider
       value={{
         store,
+        dbConnected,
         toast,
         notify,
-        addMail,
         updateMail,
         deleteMail,
         convertMailToLead,

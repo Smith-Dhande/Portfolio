@@ -1,7 +1,7 @@
-import { projectsData } from '../../data/projectsData';
-import { clientCollaborationsData } from '../../data/clientCollaborationsData';
-import { experienceData } from '../../data/experienceData';
-import { skillsData } from '../../data/skillsData';
+import { projectsData } from '../../data/projectsData.js';
+import { clientCollaborationsData } from '../../data/clientCollaborationsData.js';
+import { experienceData } from '../../data/experienceData.js';
+import { skillsData } from '../../data/skillsData.js';
 
 const clone = (val) => JSON.parse(JSON.stringify(val));
 

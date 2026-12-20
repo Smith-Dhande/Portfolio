@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import atlasUrl from '../../assets/mascot/hero-mascot-atlas.webp';
 import atlasMeta from '../../assets/mascot/hero-mascot-atlas.json';
 import { useTheme } from '../../context/ThemeContext';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 
 const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
@@ -19,6 +20,8 @@ const RESTING_INDEX = 13;
  */
 export const HeroMascotCanvas = ({ className = '' }) => {
   const { theme, isPulling, isCordHovered } = useTheme();
+  const { mascotAtlasUrl } = usePortfolioData();
+  const activeAtlasSrc = mascotAtlasUrl || atlasUrl;
   const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -72,7 +75,17 @@ export const HeroMascotCanvas = ({ className = '' }) => {
 
     const img = new Image();
     img.decoding = 'async';
-    img.src = atlasUrl;
+    if (activeAtlasSrc !== atlasUrl) {
+      img.crossOrigin = 'anonymous';
+      img.onerror = () => {
+        if (!destroyed && img.src !== atlasUrl) {
+          img.onerror = null;
+          img.crossOrigin = null;
+          img.src = atlasUrl;
+        }
+      };
+    }
+    img.src = activeAtlasSrc;
 
     let atlasBitmap = null;
     let rafId = null;
@@ -276,7 +289,7 @@ export const HeroMascotCanvas = ({ className = '' }) => {
       if (bitmapTimerId) clearTimeout(bitmapTimerId);
       atlasBitmap?.close?.();
     };
-  }, []);
+  }, [activeAtlasSrc]);
 
   return (
     <div

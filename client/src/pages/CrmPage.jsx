@@ -138,12 +138,34 @@ const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
 };
 
 export const CrmPage = () => {
-  const [session, setSession] = useState(() => authService.getSession());
+  const [session, setSession] = useState(null);
+  const [checking, setChecking] = useState(true);
 
-  const handleLogout = useCallback(() => {
-    authService.logout();
+  useEffect(() => {
+    let active = true;
+    authService.checkSession().then((user) => {
+      if (active) {
+        setSession(user);
+        setChecking(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleLogout = useCallback(async () => {
+    await authService.logout();
     setSession(null);
   }, []);
+
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-bg text-text-secondary flex items-center justify-center font-mono text-xs uppercase tracking-widest">
+        Verifying session...
+      </div>
+    );
+  }
 
   if (!session) {
     return <CrmAuthGate onAuthenticated={setSession} />;

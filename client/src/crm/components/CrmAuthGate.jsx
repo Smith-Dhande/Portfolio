@@ -210,8 +210,8 @@ export const CrmAuthGate = ({ onAuthenticated }) => {
           </form>
 
           <div className="mt-6 pt-4 border-t border-border text-[11px] font-mono text-text-muted leading-relaxed">
-            Client-side encrypted session lock active. Connect your server-side JWT endpoint in{' '}
-            <code className="text-text-secondary">authService.js</code> when deploying backend.
+            Secured with HttpOnly JWT session cookies, bcrypt hashing, and backend login rate
+            limiting. Default owner seeded via <code className="text-text-secondary">Server/.env</code>.
           </div>
         </div>
       </main>

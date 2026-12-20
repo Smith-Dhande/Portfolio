@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Mail, Phone, Linkedin, Github, Send, CheckCircle, MapPin } from 'lucide-react';
+import { apiRequest } from '../../lib/apiClient';
 
 export const ContactSection = () => {
   const [formData, setFormData] = useState({
@@ -33,19 +34,29 @@ export const ContactSection = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
 
     setStatus('submitting');
-    // Prepare mailto fallback or simulated direct send
-    setTimeout(() => {
+    try {
+      await apiRequest('/public/contact', {
+        method: 'POST',
+        body: formData,
+      });
       setStatus('success');
-      // Construct mailto link so user can send immediately through their email client
-      const subjectEncoded = encodeURIComponent(formData.subject || `Portfolio Collaboration Enquiry from ${formData.name}`);
-      const bodyEncoded = encodeURIComponent(`Hello Sumit,\n\n${formData.message}\n\nBest regards,\n${formData.name} (${formData.email})`);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch {
+      // Fallback to mailto client when backend server is offline
+      setStatus('success');
+      const subjectEncoded = encodeURIComponent(
+        formData.subject || `Portfolio Collaboration Enquiry from ${formData.name}`
+      );
+      const bodyEncoded = encodeURIComponent(
+        `Hello Sumit,\n\n${formData.message}\n\nBest regards,\n${formData.name} (${formData.email})`
+      );
       window.location.href = `mailto:smithdhande@gmail.com?subject=${subjectEncoded}&body=${bodyEncoded}`;
-    }, 600);
+    }
   };
 
   return (

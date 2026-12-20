@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -27,6 +27,7 @@ import {
 import { ANALYTICS_SNAPSHOTS } from '../services/crmSeedData';
 import { formatCompact } from '../utils/crmConstants';
 import { useTheme } from '../../context/ThemeContext';
+import { apiRequest } from '../../lib/apiClient';
 
 const RANGES = ['7D', '30D', '90D', '1Y'];
 
@@ -66,8 +67,27 @@ export const DashboardView = () => {
   const [range, setRange] = useState('30D');
   const [showVisitors, setShowVisitors] = useState(true);
   const [showClicks, setShowClicks] = useState(true);
+  const [liveData, setLiveData] = useState(null);
 
-  const data = ANALYTICS_SNAPSHOTS[range];
+  useEffect(() => {
+    let active = true;
+    apiRequest(`/analytics/summary?range=${range}`)
+      .then((res) => {
+        if (active && res && res.kpis && (res.kpis.views > 0 || res.kpis.clicks > 0)) {
+          setLiveData(res);
+        } else if (active) {
+          setLiveData(null);
+        }
+      })
+      .catch(() => {
+        if (active) setLiveData(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [range]);
+
+  const data = liveData?.range === range ? liveData : ANALYTICS_SNAPSHOTS[range];
 
   const palette = useMemo(() => {
     const isDark = theme === 'dark';
@@ -137,7 +157,9 @@ export const DashboardView = () => {
             Portfolio Analytics Dashboard
           </h1>
           <p className="text-xs text-text-secondary mt-1">
-            Sample telemetry preview — connects directly to your server analytics API later.
+            {liveData?.range === range
+              ? 'Live telemetry aggregated directly from MongoDB.'
+              : 'Sample telemetry preview — start Server & seed MongoDB for live analytics.'}
           </p>
         </div>
 

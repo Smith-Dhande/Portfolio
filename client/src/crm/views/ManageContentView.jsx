@@ -19,6 +19,7 @@ import { useCrm } from '../context/CrmContext';
 import { InlineText, InlineToggle } from '../components/InlineEdit';
 import { ProjectLivePreview } from '../components/ProjectLivePreview';
 import { JourneyChapterPreview } from '../components/JourneyChapterPreview';
+import { uploadImageToCloudinaryApi, uploadHeroMascotApi } from '../../lib/apiClient';
 
 const SECTION_TABS = [
   { id: 'projects', label: 'Projects' },
@@ -56,6 +57,23 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
   const [tab, setTab] = useState(initialTab);
 
   // Projects state
+  const [projectScope, setProjectScope] = useState('all'); // 'flagship' | 'all'
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingAtlas, setUploadingAtlas] = useState(false);
+
+  const flagshipCount = useMemo(
+    () => store.projects.filter((p) => p.isFeatured).length,
+    [store.projects]
+  );
+
+  const visibleProjects = useMemo(
+    () =>
+      projectScope === 'flagship'
+        ? store.projects.filter((p) => p.isFeatured)
+        : store.projects,
+    [store.projects, projectScope]
+  );
+
   const [selectedProjectId, setSelectedProjectId] = useState(
     initialTab === 'projects' && initialSelectId
       ? initialSelectId
@@ -83,8 +101,12 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
   const [aboutPreviewMode, setAboutPreviewMode] = useState('day');
 
   const selectedProject = useMemo(
-    () => store.projects.find((p) => p.id === selectedProjectId) || store.projects[0] || null,
-    [store.projects, selectedProjectId]
+    () =>
+      visibleProjects.find((p) => p.id === selectedProjectId) ||
+      visibleProjects[0] ||
+      store.projects[0] ||
+      null,
+    [visibleProjects, store.projects, selectedProjectId]
   );
   const selectedProjectIndex = store.projects.findIndex((p) => p.id === selectedProject?.id);
 
@@ -112,15 +134,49 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
     notify('Exported website content JSON', 'success');
   };
 
-  const handleImageFileUpload = (e) => {
+  const handleImageFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file || !selectedProject) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      updateProject(selectedProject.id, { image: String(reader.result || '') });
-      notify('Preview image updated');
-    };
-    reader.readAsDataURL(file);
+    setUploadingImage(true);
+    try {
+      const uploaded = await uploadImageToCloudinaryApi(file, {
+        subfolder: 'projects',
+        oldPublicId: selectedProject.imagePublicId || undefined,
+      });
+      updateProject(selectedProject.id, {
+        image: uploaded.url,
+        imagePublicId: uploaded.publicId,
+      });
+      notify('Image uploaded to Cloudinary & saved', 'success');
+    } catch (err) {
+      notify(err.message || 'Cloudinary upload failed', 'error');
+    } finally {
+      setUploadingImage(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleMascotAtlasUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAtlas(true);
+    try {
+      const res = await uploadHeroMascotApi(file);
+      updateSiteConfig((c) => ({
+        ...c,
+        hero: {
+          ...c.hero,
+          mascotAtlasUrl: res.mascotAtlasUrl,
+          mascotAtlasPublicId: res.mascotAtlasPublicId,
+        },
+      }));
+      notify('Hero mascot atlas uploaded to Cloudinary (dimensions preserved)', 'success');
+    } catch (err) {
+      notify(err.message || 'Mascot atlas upload failed', 'error');
+    } finally {
+      setUploadingAtlas(false);
+      e.target.value = '';
+    }
   };
 
   return (
@@ -173,46 +229,89 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
       {/* ═══════════════ SUB-TAB 1: PROJECTS (EDITOR + EXACT LIVE PREVIEW) ═══════════════ */}
       {tab === 'projects' && (
         <div className="space-y-4">
-          {/* Top selector strip */}
+          {/* Flagship / All Projects Toggle + Add Project */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
-              {store.projects.map((p, idx) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setSelectedProjectId(p.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono whitespace-nowrap border transition-colors shrink-0 ${
-                    selectedProject?.id === p.id
-                      ? 'bg-bg-tertiary border-accent-blue text-text font-semibold'
-                      : 'bg-bg-secondary border-border text-text-secondary hover:text-text'
-                  }`}
-                >
-                  <span className="text-accent-blue mr-1.5">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  {p.title}
-                </button>
-              ))}
+            <div
+              className="inline-flex items-center p-1 rounded-full bg-bg-secondary border border-border"
+              role="tablist"
+              aria-label="Filter projects by Flagship or All"
+            >
+              {[
+                { id: 'flagship', label: 'Flagship', count: flagshipCount },
+                { id: 'all', label: 'All Projects', count: store.projects.length },
+              ].map((scopeTab) => {
+                const active = projectScope === scopeTab.id;
+                return (
+                  <button
+                    key={scopeTab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setProjectScope(scopeTab.id);
+                      const pool =
+                        scopeTab.id === 'flagship'
+                          ? store.projects.filter((p) => p.isFeatured)
+                          : store.projects;
+                      if (pool.length > 0 && !pool.some((p) => p.id === selectedProjectId)) {
+                        setSelectedProjectId(pool[0].id);
+                      }
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-wider transition-colors inline-flex items-center gap-1.5 ${
+                      active ? 'bg-accent-blue text-white' : 'text-text-secondary hover:text-text'
+                    }`}
+                  >
+                    <span>{scopeTab.label}</span>
+                    <span className="tabular-nums opacity-80">
+                      {String(scopeTab.count).padStart(2, '0')}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             <button
               type="button"
-              onClick={() => {
-                const newId = addProject({
+              onClick={async () => {
+                const newId = await addProject({
                   title: 'New Project',
                   tagline: 'Crafted web application designed for clarity and speed.',
                   category: 'Full-Stack Web App',
                   year: '2026',
                   status: 'In Development',
-                  isFeatured: false,
+                  isFeatured: projectScope === 'flagship',
                 });
-                setSelectedProjectId(newId);
+                if (newId) setSelectedProjectId(newId);
               }}
               className="px-3.5 py-2 rounded-xl bg-accent-blue text-white text-xs font-mono uppercase tracking-wider hover:bg-accent-blue-hover inline-flex items-center gap-1.5 shrink-0"
             >
               <Plus size={14} />
               <span>Add Project</span>
             </button>
+          </div>
+
+          {/* Filtered project selector strip */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
+            {visibleProjects.map((p, idx) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setSelectedProjectId(p.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono whitespace-nowrap border transition-colors shrink-0 inline-flex items-center gap-1.5 ${
+                  selectedProject?.id === p.id
+                    ? 'bg-bg-tertiary border-accent-blue text-text font-semibold'
+                    : 'bg-bg-secondary border-border text-text-secondary hover:text-text'
+                }`}
+              >
+                <span className="text-accent-blue">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span>{p.title}</span>
+                {p.isFeatured && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent-blue shrink-0" title="Flagship" />
+                )}
+              </button>
+            ))}
           </div>
 
           {/* Mobile Edit / Preview toggle */}
@@ -412,10 +511,13 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
                       />
                       <label className="px-3 py-2 rounded-xl border border-border bg-bg text-xs font-mono text-text-secondary hover:text-text hover:border-accent-blue cursor-pointer inline-flex items-center gap-1.5 shrink-0">
                         <Upload size={13} />
-                        <span className="hidden sm:inline">Upload</span>
+                        <span className="hidden sm:inline">
+                          {uploadingImage ? 'Uploading...' : 'Cloudinary'}
+                        </span>
                         <input
                           type="file"
                           accept="image/*"
+                          disabled={uploadingImage}
                           onChange={handleImageFileUpload}
                           className="hidden"
                         />
@@ -671,8 +773,8 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
 
             <button
               type="button"
-              onClick={() => {
-                const newId = addJourneyChapter();
+              onClick={async () => {
+                const newId = await addJourneyChapter();
                 if (newId) setSelectedChapterId(newId);
               }}
               className="px-3.5 py-2 rounded-xl bg-accent-blue text-white text-xs font-mono uppercase tracking-wider hover:bg-accent-blue-hover inline-flex items-center gap-1.5 shrink-0"
@@ -1014,6 +1116,33 @@ export const ManageContentView = ({ initialTab = 'projects', initialSelectId = n
                 }
                 className="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs text-text focus:outline-none focus:border-accent-blue"
               />
+            </div>
+
+            <div className="pt-3 border-t border-border space-y-2">
+              <div className="text-[10px] font-mono uppercase text-text-muted">
+                Cursor-Tracking Mascot Sprite Atlas (Cloudinary)
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="px-3 py-2 rounded-xl border border-border bg-bg text-xs font-mono text-text hover:border-accent-blue cursor-pointer inline-flex items-center gap-1.5">
+                  <Upload size={13} />
+                  <span>{uploadingAtlas ? 'Uploading Atlas...' : 'Upload Mascot Atlas'}</span>
+                  <input
+                    type="file"
+                    accept="image/webp,image/png"
+                    disabled={uploadingAtlas}
+                    onChange={handleMascotAtlasUpload}
+                    className="hidden"
+                  />
+                </label>
+                {store.siteConfig.hero.mascotAtlasUrl && (
+                  <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                    Synced to Cloudinary
+                  </span>
+                )}
+              </div>
+              <p className="text-[10px] text-text-muted">
+                Uploaded with exact original pixel dimensions so cursor gaze &amp; blink frames stay aligned.
+              </p>
             </div>
           </div>
 

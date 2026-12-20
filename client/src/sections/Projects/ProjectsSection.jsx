@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useScroll } from 'framer-motion';
-import { projectsData } from '../../data/projectsData';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 import { ProjectCard } from '../../components/projects/ProjectCard';
 
 export const ProjectsSection = () => {
+  const { projects: projectsData } = usePortfolioData();
   const [scope, setScope] = useState('flagship'); // 'flagship' | 'all'
   const deckRef = useRef(null);
 
@@ -22,7 +23,7 @@ export const ProjectsSection = () => {
 
   const visibleProjects = useMemo(
     () => (scope === 'flagship' ? projectsData.filter((p) => p.isFeatured) : projectsData),
-    [scope]
+    [scope, projectsData]
   );
 
   const { scrollYProgress } = useScroll({
@@ -32,7 +33,7 @@ export const ProjectsSection = () => {
 
   const flagshipCount = useMemo(
     () => projectsData.filter((p) => p.isFeatured).length,
-    []
+    [projectsData]
   );
 
   // Fan cards gently (22px) in the 6-card deck so tall cards + stacked headers fit cleanly on 720p laptops;
