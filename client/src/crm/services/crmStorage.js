@@ -12,14 +12,22 @@ export const crmStorage = {
         return seeded;
       }
       const parsed = JSON.parse(raw);
-      // Merge with defaults for any missing top-level keys across upgrades
       const base = createInitialCrmStore();
       return {
         ...base,
         ...parsed,
+        journeyChapters:
+          Array.isArray(parsed.journeyChapters) && parsed.journeyChapters.length > 0
+            ? parsed.journeyChapters
+            : base.journeyChapters,
+        mails: Array.isArray(parsed.mails) ? parsed.mails : base.mails,
         siteConfig: {
           ...base.siteConfig,
           ...(parsed.siteConfig || {}),
+          personal: {
+            ...base.siteConfig.personal,
+            ...(parsed.siteConfig?.personal || {}),
+          },
           hero: { ...base.siteConfig.hero, ...(parsed.siteConfig?.hero || {}) },
           about: { ...base.siteConfig.about, ...(parsed.siteConfig?.about || {}) },
           contact: { ...base.siteConfig.contact, ...(parsed.siteConfig?.contact || {}) },
@@ -34,7 +42,7 @@ export const crmStorage = {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
     } catch {
-      // Handle quota errors silently
+      // ignore storage errors
     }
   },
 
@@ -53,8 +61,8 @@ export const crmStorage = {
     if (!parsed || typeof parsed !== 'object') {
       throw new Error('Invalid JSON structure.');
     }
-    if (!Array.isArray(parsed.projects) || !Array.isArray(parsed.leads) || !Array.isArray(parsed.clients)) {
-      throw new Error('Backup JSON must include projects, leads, and clients arrays.');
+    if (!Array.isArray(parsed.projects) || !Array.isArray(parsed.leads)) {
+      throw new Error('Backup JSON must include projects and leads arrays.');
     }
     const base = createInitialCrmStore();
     const merged = { ...base, ...parsed };

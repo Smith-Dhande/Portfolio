@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { crmStorage } from '../services/crmStorage';
+import { toRoman } from '../utils/crmConstants';
 
 const CrmContext = createContext(null);
 
@@ -15,6 +16,14 @@ const formatStamp = () => {
   const mm = String(now.getMinutes()).padStart(2, '0');
   return `${y}-${m}-${d} ${hh}:${mm}`;
 };
+
+const reindexChapters = (chapters) =>
+  chapters.map((ch, idx) => ({
+    ...ch,
+    roman: toRoman(idx + 1),
+    leftPageNum: String(idx * 2 + 1).padStart(2, '0'),
+    rightPageNum: String(idx * 2 + 2).padStart(2, '0'),
+  }));
 
 export const CrmProvider = ({ children }) => {
   const [store, setStore] = useState(() => crmStorage.load());
@@ -34,42 +43,41 @@ export const CrmProvider = ({ children }) => {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const appendActivity = (prev, type, message) => [
-    { id: makeId('act'), timestamp: formatStamp(), type, message },
-    ...(prev.activities || []).slice(0, 29),
-  ];
-
-  // ── Tasks ──
-  const addTask = useCallback((task) => {
+  // ── Mails ──
+  const addMail = useCallback((mail) => {
     const entry = {
-      id: makeId('task'),
-      title: task.title?.trim() || 'Untitled follow-up',
-      dueDate: task.dueDate || new Date().toISOString().slice(0, 10),
-      priority: task.priority || 'Medium',
-      linkedLabel: task.linkedLabel || 'Studio',
-      done: false,
+      id: makeId('mail'),
+      fromName: mail.fromName?.trim() || 'Unknown Sender',
+      fromEmail: mail.fromEmail?.trim() || '',
+      subject: mail.subject?.trim() || 'New Inquiry',
+      preview: (mail.body || mail.preview || '').slice(0, 120),
+      body: mail.body || '',
+      date: formatStamp(),
+      read: false,
+      starred: false,
+      tag: mail.tag || 'Inquiry',
+      linkedLeadId: mail.linkedLeadId || null,
     };
     setStore((prev) => ({
       ...prev,
-      tasks: [entry, ...prev.tasks],
-      activities: appendActivity(prev, 'Task', `Added task: "${entry.title}"`),
+      mails: [entry, ...(prev.mails || [])],
     }));
-    notify('Task added');
+    notify('Message saved to inbox');
   }, [notify]);
 
-  const updateTask = useCallback((id, patch) => {
+  const updateMail = useCallback((id, patch) => {
     setStore((prev) => ({
       ...prev,
-      tasks: prev.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+      mails: (prev.mails || []).map((m) => (m.id === id ? { ...m, ...patch } : m)),
     }));
   }, []);
 
-  const deleteTask = useCallback((id) => {
+  const deleteMail = useCallback((id) => {
     setStore((prev) => ({
       ...prev,
-      tasks: prev.tasks.filter((t) => t.id !== id),
+      mails: (prev.mails || []).filter((m) => m.id !== id),
     }));
-    notify('Task removed');
+    notify('Message deleted');
   }, [notify]);
 
   // ── Leads ──
@@ -81,7 +89,7 @@ export const CrmProvider = ({ children }) => {
       company: lead.company?.trim() || '',
       email: lead.email?.trim() || '',
       phone: lead.phone?.trim() || '',
-      source: lead.source || 'Direct',
+      source: lead.source || 'Portfolio Contact',
       stage: lead.stage || 'New',
       budget: Number(lead.budget) || 0,
       probability: Number(lead.probability ?? 30),
@@ -91,155 +99,131 @@ export const CrmProvider = ({ children }) => {
     };
     setStore((prev) => ({
       ...prev,
-      leads: [entry, ...prev.leads],
-      activities: appendActivity(prev, 'Lead', `Logged inquiry "${entry.title}" (${entry.contactName})`),
+      leads: [entry, ...(prev.leads || [])],
     }));
-    notify('Lead added to pipeline');
+    notify('Lead added', 'success');
+    return entry;
   }, [notify]);
 
   const updateLead = useCallback((id, patch) => {
     setStore((prev) => ({
       ...prev,
-      leads: prev.leads.map((l) => (l.id === id ? { ...l, ...patch } : l)),
+      leads: (prev.leads || []).map((l) => (l.id === id ? { ...l, ...patch } : l)),
     }));
   }, []);
 
   const deleteLead = useCallback((id) => {
     setStore((prev) => ({
       ...prev,
-      leads: prev.leads.filter((l) => l.id !== id),
+      leads: (prev.leads || []).filter((l) => l.id !== id),
     }));
     notify('Lead deleted');
   }, [notify]);
 
-  const convertLeadToClient = useCallback((leadId) => {
-    let createdClientName = '';
+  const convertMailToLead = useCallback((mailId) => {
+    let created = false;
     setStore((prev) => {
-      const lead = prev.leads.find((l) => l.id === leadId);
-      if (!lead) return prev;
-      const clientName = lead.company?.trim() || lead.contactName || lead.title;
-      createdClientName = clientName;
-      const newClient = {
-        id: makeId('client'),
-        name: clientName,
-        contactPerson: lead.contactName || clientName,
-        email: lead.email || '',
-        phone: lead.phone || '',
-        status: 'Active',
-        contractValue: Number(lead.budget) || 0,
-        website: '',
-        linkedProjectId: '',
-        joinedAt: new Date().toISOString().slice(0, 10),
-        deliverables: [
-          { id: makeId('del'), title: lead.title || 'Initial Build Scope', done: false },
-        ],
-        commsLog: [
-          {
-            id: makeId('comm'),
-            channel: 'Note',
-            date: new Date().toISOString().slice(0, 10),
-            summary: `Converted from pipeline lead. ${lead.notes || ''}`.trim(),
-          },
-        ],
+      const mail = (prev.mails || []).find((m) => m.id === mailId);
+      if (!mail || mail.linkedLeadId) return prev;
+      created = true;
+      const newLead = {
+        id: makeId('lead'),
+        title: mail.subject || 'Website Inquiry',
+        contactName: mail.fromName || 'Contact',
+        company: '',
+        email: mail.fromEmail || '',
+        phone: '',
+        source: 'Portfolio Contact',
+        stage: 'New',
+        budget: 0,
+        probability: 30,
+        nextFollowUp: new Date().toISOString().slice(0, 10),
+        notes: mail.body || mail.preview || '',
+        createdAt: new Date().toISOString().slice(0, 10),
       };
       return {
         ...prev,
-        leads: prev.leads.map((l) =>
-          l.id === leadId ? { ...l, stage: 'Won', probability: 100 } : l
+        leads: [newLead, ...(prev.leads || [])],
+        mails: (prev.mails || []).map((m) =>
+          m.id === mailId ? { ...m, read: true, linkedLeadId: newLead.id } : m
         ),
-        clients: [newClient, ...prev.clients],
-        activities: appendActivity(prev, 'Deal', `Converted "${clientName}" into an active client`),
       };
     });
-    if (createdClientName) {
-      notify(`${createdClientName} added to Clients Hub`, 'success');
-    }
+    if (created) notify('Promoted email to Leads pipeline', 'success');
   }, [notify]);
 
-  // ── Clients ──
-  const addClient = useCallback((client) => {
-    const entry = {
-      id: makeId('client'),
-      name: client.name?.trim() || 'New Client',
-      contactPerson: client.contactPerson?.trim() || '',
-      email: client.email?.trim() || '',
-      phone: client.phone?.trim() || '',
-      status: client.status || 'Active',
-      contractValue: Number(client.contractValue) || 0,
-      website: client.website?.trim() || '',
-      linkedProjectId: client.linkedProjectId || '',
-      joinedAt: new Date().toISOString().slice(0, 10),
-      deliverables: [],
-      commsLog: [],
-    };
-    setStore((prev) => ({
-      ...prev,
-      clients: [entry, ...prev.clients],
-      activities: appendActivity(prev, 'Client', `Added client "${entry.name}"`),
-    }));
-    notify('Client created');
+  // ── Journey Book Chapters ──
+  const addJourneyChapter = useCallback((chapter = {}) => {
+    let newId = '';
+    setStore((prev) => {
+      newId = makeId('chapter');
+      const next = [
+        ...(prev.journeyChapters || []),
+        {
+          id: newId,
+          roman: 'I',
+          title: chapter.title?.trim() || 'Next Chapter Title',
+          organization: chapter.organization?.trim() || 'Organization / Milestone',
+          period: chapter.period?.trim() || '2026 – Present',
+          location: chapter.location?.trim() || 'Amravati, MH',
+          badge: chapter.badge?.trim() || 'New Chapter',
+          narrative:
+            chapter.narrative ||
+            'Describe what defined this chapter of your engineering journey, what you built, and how it shaped your craft.',
+          takeaways: chapter.takeaways || [
+            'Key milestone or measurable outcome achieved in this chapter.',
+            'Technical growth, leadership moment, or shipped product highlight.',
+          ],
+          stack: chapter.stack || ['React.js', 'Node.js'],
+          leftPageNum: '01',
+          rightPageNum: '02',
+        },
+      ];
+      return {
+        ...prev,
+        journeyChapters: reindexChapters(next),
+      };
+    });
+    notify('New Journey chapter added', 'success');
+    return newId;
   }, [notify]);
 
-  const updateClient = useCallback((id, patch) => {
+  const updateJourneyChapter = useCallback((id, patch) => {
     setStore((prev) => ({
       ...prev,
-      clients: prev.clients.map((c) => (c.id === id ? { ...c, ...patch } : c)),
-    }));
-  }, []);
-
-  const deleteClient = useCallback((id) => {
-    setStore((prev) => ({
-      ...prev,
-      clients: prev.clients.filter((c) => c.id !== id),
-    }));
-    notify('Client removed');
-  }, [notify]);
-
-  // ── Revenue Ledger ──
-  const addRevenueEntry = useCallback((entry) => {
-    const item = {
-      id: makeId('rev'),
-      date: entry.date || new Date().toISOString().slice(0, 10),
-      title: entry.title?.trim() || 'Project Milestone',
-      clientName: entry.clientName?.trim() || 'Direct Client',
-      category: entry.category || 'Full-Stack Web App',
-      amount: Number(entry.amount) || 0,
-      status: entry.status || 'Pending',
-      method: entry.method || 'Bank Transfer',
-    };
-    setStore((prev) => ({
-      ...prev,
-      revenueEntries: [item, ...prev.revenueEntries],
-      activities: appendActivity(
-        prev,
-        'Revenue',
-        `Recorded ₹${item.amount.toLocaleString('en-IN')} (${item.status}) for ${item.clientName}`
+      journeyChapters: (prev.journeyChapters || []).map((ch) =>
+        ch.id === id ? { ...ch, ...patch } : ch
       ),
     }));
-    notify('Payment entry logged');
-  }, [notify]);
-
-  const updateRevenueEntry = useCallback((id, patch) => {
-    setStore((prev) => ({
-      ...prev,
-      revenueEntries: prev.revenueEntries.map((r) => (r.id === id ? { ...r, ...patch } : r)),
-    }));
   }, []);
 
-  const deleteRevenueEntry = useCallback((id) => {
-    setStore((prev) => ({
-      ...prev,
-      revenueEntries: prev.revenueEntries.filter((r) => r.id !== id),
-    }));
-    notify('Ledger entry deleted');
-  }, [notify]);
-
-  const updateMonthlyTarget = useCallback((monthlyTarget) => {
-    setStore((prev) => ({ ...prev, monthlyTarget: Number(monthlyTarget) || 0 }));
+  const moveJourneyChapter = useCallback((id, direction) => {
+    setStore((prev) => {
+      const list = [...(prev.journeyChapters || [])];
+      const idx = list.findIndex((c) => c.id === id);
+      const target = idx + direction;
+      if (idx < 0 || target < 0 || target >= list.length) return prev;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      return {
+        ...prev,
+        journeyChapters: reindexChapters(list),
+      };
+    });
   }, []);
 
-  // ── Portfolio CMS: Projects ──
-  const addProject = useCallback((proj) => {
+  const deleteJourneyChapter = useCallback((id) => {
+    setStore((prev) => {
+      const remaining = (prev.journeyChapters || []).filter((ch) => ch.id !== id);
+      return {
+        ...prev,
+        journeyChapters: reindexChapters(remaining),
+      };
+    });
+    notify('Chapter removed');
+  }, [notify]);
+
+  // ── Projects ──
+  const addProject = useCallback((proj = {}) => {
     const id =
       proj.id?.trim() ||
       (proj.title || 'new-project')
@@ -252,12 +236,12 @@ export const CrmProvider = ({ children }) => {
     const entry = {
       id,
       title: proj.title?.trim() || 'Untitled Project',
-      tagline: proj.tagline?.trim() || 'Project summary tagline.',
+      tagline: proj.tagline?.trim() || 'Short sharp description of what you designed and shipped.',
       category: proj.category || 'Full-Stack Web App',
       status: proj.status || 'In Development',
       isFeatured: Boolean(proj.isFeatured),
       year: proj.year || String(new Date().getFullYear()),
-      technologies: proj.technologies || ['React.js', 'Tailwind CSS'],
+      technologies: proj.technologies || ['React.js', 'Tailwind CSS', 'Node.js'],
       liveUrl: proj.liveUrl || null,
       githubUrl: proj.githubUrl || null,
       image: proj.image || '/projects/trimurti-jewellers.webp',
@@ -268,32 +252,32 @@ export const CrmProvider = ({ children }) => {
     };
     setStore((prev) => ({
       ...prev,
-      projects: [entry, ...prev.projects],
-      activities: appendActivity(prev, 'CMS', `Created portfolio project "${entry.title}"`),
+      projects: [entry, ...(prev.projects || [])],
     }));
-    notify('Project added to CMS');
+    notify('Project added', 'success');
+    return id;
   }, [notify]);
 
   const updateProject = useCallback((id, patch) => {
     setStore((prev) => ({
       ...prev,
-      projects: prev.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+      projects: (prev.projects || []).map((p) => (p.id === id ? { ...p, ...patch } : p)),
     }));
   }, []);
 
   const deleteProject = useCallback((id) => {
     setStore((prev) => ({
       ...prev,
-      projects: prev.projects.filter((p) => p.id !== id),
+      projects: (prev.projects || []).filter((p) => p.id !== id),
     }));
-    notify('Project deleted from CMS');
+    notify('Project removed');
   }, [notify]);
 
-  // ── Portfolio CMS: Client Collaborations Showcase ──
-  const addShowcaseClient = useCallback((item) => {
+  // ── Client Collaborations Showcase ──
+  const addShowcaseClient = useCallback((item = {}) => {
     const entry = {
       id: makeId('showcase'),
-      name: item.name?.trim() || 'New Client Showcase',
+      name: item.name?.trim() || 'New Client Partner',
       category: item.category || 'Web Application',
       deliverable: item.deliverable || '',
       link: item.link || null,
@@ -302,15 +286,15 @@ export const CrmProvider = ({ children }) => {
     };
     setStore((prev) => ({
       ...prev,
-      clientCollaborations: [entry, ...prev.clientCollaborations],
+      clientCollaborations: [entry, ...(prev.clientCollaborations || [])],
     }));
-    notify('Showcase client added');
+    notify('Client showcase added', 'success');
   }, [notify]);
 
   const updateShowcaseClient = useCallback((id, patch) => {
     setStore((prev) => ({
       ...prev,
-      clientCollaborations: prev.clientCollaborations.map((c) =>
+      clientCollaborations: (prev.clientCollaborations || []).map((c) =>
         c.id === id ? { ...c, ...patch } : c
       ),
     }));
@@ -319,48 +303,13 @@ export const CrmProvider = ({ children }) => {
   const deleteShowcaseClient = useCallback((id) => {
     setStore((prev) => ({
       ...prev,
-      clientCollaborations: prev.clientCollaborations.filter((c) => c.id !== id),
+      clientCollaborations: (prev.clientCollaborations || []).filter((c) => c.id !== id),
     }));
-    notify('Showcase client removed');
+    notify('Client showcase removed');
   }, [notify]);
 
-  // ── Portfolio CMS: Experience ──
-  const addExperience = useCallback((exp) => {
-    const entry = {
-      id: makeId('exp'),
-      role: exp.role?.trim() || 'New Role / Milestone',
-      organization: exp.organization?.trim() || 'Organization',
-      location: exp.location || 'India',
-      period: exp.period || '2026',
-      badge: exp.badge || 'Milestone',
-      description: exp.description || '',
-      responsibilities: exp.responsibilities || [],
-      technologies: exp.technologies || [],
-    };
-    setStore((prev) => ({
-      ...prev,
-      experience: [entry, ...prev.experience],
-    }));
-    notify('Experience entry added');
-  }, [notify]);
-
-  const updateExperience = useCallback((id, patch) => {
-    setStore((prev) => ({
-      ...prev,
-      experience: prev.experience.map((e) => (e.id === id ? { ...e, ...patch } : e)),
-    }));
-  }, []);
-
-  const deleteExperience = useCallback((id) => {
-    setStore((prev) => ({
-      ...prev,
-      experience: prev.experience.filter((e) => e.id !== id),
-    }));
-    notify('Experience entry removed');
-  }, [notify]);
-
-  // ── Portfolio CMS: Skills ──
-  const addSkillCategory = useCallback((cat) => {
+  // ── Skills ──
+  const addSkillCategory = useCallback((cat = {}) => {
     const entry = {
       id: makeId('skill-cat'),
       category: cat.category?.trim() || 'New Discipline',
@@ -369,27 +318,27 @@ export const CrmProvider = ({ children }) => {
     };
     setStore((prev) => ({
       ...prev,
-      skills: [...prev.skills, entry],
+      skills: [...(prev.skills || []), entry],
     }));
-    notify('Skill category created');
+    notify('Skill category added', 'success');
   }, [notify]);
 
   const updateSkillCategory = useCallback((id, patch) => {
     setStore((prev) => ({
       ...prev,
-      skills: prev.skills.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+      skills: (prev.skills || []).map((c) => (c.id === id ? { ...c, ...patch } : c)),
     }));
   }, []);
 
   const deleteSkillCategory = useCallback((id) => {
     setStore((prev) => ({
       ...prev,
-      skills: prev.skills.filter((c) => c.id !== id),
+      skills: (prev.skills || []).filter((c) => c.id !== id),
     }));
     notify('Skill category removed');
   }, [notify]);
 
-  // ── Portfolio CMS: Site Config ──
+  // ── Site Config & Personal Info ──
   const updateSiteConfig = useCallback((updater) => {
     setStore((prev) => ({
       ...prev,
@@ -398,19 +347,49 @@ export const CrmProvider = ({ children }) => {
     }));
   }, []);
 
+  const updatePersonalInfo = useCallback((patch) => {
+    setStore((prev) => {
+      const nextPersonal = { ...prev.siteConfig.personal, ...patch };
+      return {
+        ...prev,
+        siteConfig: {
+          ...prev.siteConfig,
+          personal: nextPersonal,
+          hero: {
+            ...prev.siteConfig.hero,
+            firstName: nextPersonal.firstName,
+            lastName: nextPersonal.lastName,
+            roleTitle: nextPersonal.roleTitle,
+            locationLabel: nextPersonal.locationShort,
+            availabilityStatus: nextPersonal.availabilityStatus,
+          },
+          contact: {
+            ...prev.siteConfig.contact,
+            email: nextPersonal.email,
+            phone: nextPersonal.phone,
+            location: nextPersonal.location,
+            githubUrl: nextPersonal.githubUrl,
+            linkedinUrl: nextPersonal.linkedinUrl,
+            responseWindow: nextPersonal.responseWindow,
+          },
+        },
+      };
+    });
+  }, []);
+
   // ── Backup / Restore ──
   const exportStore = useCallback(() => crmStorage.exportJson(store), [store]);
 
   const importStore = useCallback((jsonText) => {
     const next = crmStorage.validateAndImport(jsonText);
     setStore(next);
-    notify('CRM backup imported', 'success');
+    notify('Backup imported', 'success');
   }, [notify]);
 
   const resetStore = useCallback(() => {
     const next = crmStorage.reset();
     setStore(next);
-    notify('CRM restored to initial portfolio defaults');
+    notify('Restored to default portfolio data');
   }, [notify]);
 
   return (
@@ -419,33 +398,28 @@ export const CrmProvider = ({ children }) => {
         store,
         toast,
         notify,
-        addTask,
-        updateTask,
-        deleteTask,
+        addMail,
+        updateMail,
+        deleteMail,
+        convertMailToLead,
         addLead,
         updateLead,
         deleteLead,
-        convertLeadToClient,
-        addClient,
-        updateClient,
-        deleteClient,
-        addRevenueEntry,
-        updateRevenueEntry,
-        deleteRevenueEntry,
-        updateMonthlyTarget,
+        addJourneyChapter,
+        updateJourneyChapter,
+        moveJourneyChapter,
+        deleteJourneyChapter,
         addProject,
         updateProject,
         deleteProject,
         addShowcaseClient,
         updateShowcaseClient,
         deleteShowcaseClient,
-        addExperience,
-        updateExperience,
-        deleteExperience,
         addSkillCategory,
         updateSkillCategory,
         deleteSkillCategory,
         updateSiteConfig,
+        updatePersonalInfo,
         exportStore,
         importStore,
         resetStore,

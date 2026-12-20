@@ -27,57 +27,64 @@ export const CommandPalette = ({ onClose, onNavigate }) => {
           id: `nav-${nav.id}`,
           group: 'Workspace',
           title: nav.label,
-          subtitle: 'Jump to section',
+          subtitle: 'Jump to tab',
           action: () => onNavigate(nav.id),
         });
       }
     });
 
-    store.leads.forEach((lead) => {
+    (store.projects || []).forEach((proj) => {
+      if (!q || proj.title.toLowerCase().includes(q) || proj.category.toLowerCase().includes(q)) {
+        items.push({
+          id: `proj-${proj.id}`,
+          group: 'Projects',
+          title: proj.title,
+          subtitle: `${proj.category} · ${proj.year}`,
+          action: () => onNavigate('content', { tab: 'projects', selectId: proj.id }),
+        });
+      }
+    });
+
+    (store.journeyChapters || []).forEach((ch) => {
+      if (!q || ch.title.toLowerCase().includes(q) || ch.organization.toLowerCase().includes(q)) {
+        items.push({
+          id: `ch-${ch.id}`,
+          group: 'Journey',
+          title: `Chapter ${ch.roman} — ${ch.title}`,
+          subtitle: ch.period,
+          action: () => onNavigate('content', { tab: 'journey', selectId: ch.id }),
+        });
+      }
+    });
+
+    (store.mails || []).forEach((mail) => {
+      if (
+        !q ||
+        mail.subject.toLowerCase().includes(q) ||
+        mail.fromName.toLowerCase().includes(q)
+      ) {
+        items.push({
+          id: `mail-${mail.id}`,
+          group: 'Mail',
+          title: mail.subject,
+          subtitle: mail.fromName,
+          action: () => onNavigate('inbox', { mode: 'mails', selectId: mail.id }),
+        });
+      }
+    });
+
+    (store.leads || []).forEach((lead) => {
       if (
         !q ||
         lead.title.toLowerCase().includes(q) ||
-        lead.contactName.toLowerCase().includes(q) ||
-        (lead.company || '').toLowerCase().includes(q)
+        lead.contactName.toLowerCase().includes(q)
       ) {
         items.push({
           id: `lead-${lead.id}`,
           group: 'Leads',
           title: lead.title,
           subtitle: `${lead.contactName} · ${lead.stage}`,
-          action: () => onNavigate('leads', { search: lead.title }),
-        });
-      }
-    });
-
-    store.clients.forEach((client) => {
-      if (
-        !q ||
-        client.name.toLowerCase().includes(q) ||
-        (client.contactPerson || '').toLowerCase().includes(q)
-      ) {
-        items.push({
-          id: `client-${client.id}`,
-          group: 'Clients',
-          title: client.name,
-          subtitle: `${client.contactPerson || 'Client'} · ${client.status}`,
-          action: () => onNavigate('clients', { search: client.name }),
-        });
-      }
-    });
-
-    store.projects.forEach((proj) => {
-      if (
-        !q ||
-        proj.title.toLowerCase().includes(q) ||
-        proj.category.toLowerCase().includes(q)
-      ) {
-        items.push({
-          id: `proj-${proj.id}`,
-          group: 'Portfolio CMS',
-          title: proj.title,
-          subtitle: `${proj.category} · ${proj.year}`,
-          action: () => onNavigate('cms', { tab: 'projects', search: proj.title }),
+          action: () => onNavigate('inbox', { mode: 'leads', search: lead.title }),
         });
       }
     });
@@ -96,7 +103,7 @@ export const CommandPalette = ({ onClose, onNavigate }) => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search leads, clients, portfolio projects, or sections..."
+            placeholder="Jump to projects, journey chapters, mails, leads..."
             className="w-full bg-transparent text-sm text-text placeholder:text-text-muted focus:outline-none"
           />
           <button

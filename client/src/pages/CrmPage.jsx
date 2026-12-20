@@ -4,18 +4,17 @@ import { CrmProvider, useCrm } from '../crm/context/CrmContext';
 import { authService } from '../crm/services/authService';
 import { CrmAuthGate } from '../crm/components/CrmAuthGate';
 import { CrmSidebar } from '../crm/components/CrmSidebar';
-import { NAV_ITEMS } from '../crm/utils/crmConstants';
 import { CommandPalette } from '../crm/components/CommandPalette';
-import { OverviewView } from '../crm/views/OverviewView';
-import { LeadsView } from '../crm/views/LeadsView';
-import { ClientsView } from '../crm/views/ClientsView';
-import { PortfolioCmsView } from '../crm/views/PortfolioCmsView';
-import { AnalyticsView } from '../crm/views/AnalyticsView';
+import { NAV_ITEMS } from '../crm/utils/crmConstants';
+import { DashboardView } from '../crm/views/DashboardView';
+import { ManageContentView } from '../crm/views/ManageContentView';
+import { MailsLeadsView } from '../crm/views/MailsLeadsView';
+import { PersonalInfoView } from '../crm/views/PersonalInfoView';
 import { SettingsView } from '../crm/views/SettingsView';
 
 const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
   const { toast } = useCrm();
-  const [activeView, setActiveView] = useState('overview');
+  const [activeView, setActiveView] = useState('dashboard');
   const [viewMeta, setViewMeta] = useState({});
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -37,7 +36,9 @@ const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const currentNav = NAV_ITEMS.find((n) => n.id === activeView);
+  const currentNav =
+    NAV_ITEMS.find((n) => n.id === activeView) ||
+    (activeView === 'settings' ? { label: 'Security & Backup' } : { label: 'Dashboard' });
 
   return (
     <div className="min-h-screen bg-bg text-text flex">
@@ -66,7 +67,7 @@ const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
               <Menu size={16} />
             </button>
             <span className="font-mono text-xs uppercase tracking-wider text-text truncate">
-              {currentNav?.label || 'Studio CRM'}
+              {currentNav.label}
             </span>
           </div>
           <button
@@ -80,22 +81,24 @@ const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
         </header>
 
         {/* Main Scrollable Content Canvas */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1440px] w-full mx-auto">
-          {activeView === 'overview' && <OverviewView onNavigate={handleNavigate} />}
-          {activeView === 'leads' && (
-            <LeadsView key={`leads-${viewMeta.navKey || 'init'}`} initialSearch={viewMeta.search || ''} />
-          )}
-          {activeView === 'clients' && (
-            <ClientsView key={`clients-${viewMeta.navKey || 'init'}`} initialSearch={viewMeta.search || ''} />
-          )}
-          {activeView === 'cms' && (
-            <PortfolioCmsView
-              key={`cms-${viewMeta.navKey || 'init'}`}
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 lg:pb-10 max-w-[1440px] w-full mx-auto">
+          {activeView === 'dashboard' && <DashboardView />}
+          {activeView === 'content' && (
+            <ManageContentView
+              key={`content-${viewMeta.navKey || 'init'}`}
               initialTab={viewMeta.tab || 'projects'}
+              initialSelectId={viewMeta.selectId || null}
+            />
+          )}
+          {activeView === 'inbox' && (
+            <MailsLeadsView
+              key={`inbox-${viewMeta.navKey || 'init'}`}
+              initialMode={viewMeta.mode || 'mails'}
+              initialSelectId={viewMeta.selectId || null}
               initialSearch={viewMeta.search || ''}
             />
           )}
-          {activeView === 'analytics' && <AnalyticsView />}
+          {activeView === 'personal' && <PersonalInfoView />}
           {activeView === 'settings' && (
             <SettingsView
               session={session}
@@ -116,7 +119,7 @@ const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl border border-border bg-bg-secondary shadow-lg text-xs font-mono text-text flex items-center gap-2"
+          className="fixed bottom-20 lg:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl border border-border bg-bg-secondary shadow-lg text-xs font-mono text-text flex items-center gap-2"
         >
           <span
             className={`w-2 h-2 rounded-full ${
