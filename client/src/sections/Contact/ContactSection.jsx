@@ -179,7 +179,14 @@ export const ContactSection = () => {
               </div>
               <h4 className="text-2xl font-editorial-headline text-text">Thank You!</h4>
               <p className="text-sm text-text-secondary font-sans max-w-md">
-                Your message is prepared. If your email client didn't launch automatically, please email me directly at <a href="mailto:smithdhande@gmail.com" className="text-accent-blue underline hover:text-accent-blue-hover transition-colors">smithdhande@gmail.com</a>.
+                Your inquiry has been received and logged. You can also reach me directly at{' '}
+                <a
+                  href={`mailto:${contact.email || 'smithdhande@gmail.com'}`}
+                  className="text-accent-blue underline hover:text-accent-blue-hover transition-colors"
+                >
+                  {contact.email || 'smithdhande@gmail.com'}
+                </a>
+                .
               </p>
               <button
                 type="button"

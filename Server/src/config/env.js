@@ -38,6 +38,19 @@ export const env = {
     apiSecret: process.env.CLOUDINARY_API_SECRET || '',
     folder: process.env.CLOUDINARY_FOLDER || 'sumit-portfolio',
   },
+  notifications: {
+    notifyEmail: (process.env.NOTIFY_EMAIL || process.env.ADMIN_EMAIL || 'smithdhande@gmail.com').trim(),
+    smtpHost: (process.env.SMTP_HOST || 'smtp.gmail.com').trim(),
+    smtpPort: Number(process.env.SMTP_PORT) || 587,
+    smtpSecure: process.env.SMTP_SECURE === 'true',
+    smtpUser: (process.env.SMTP_USER || '').trim(),
+    smtpPass: (process.env.SMTP_PASS || '').trim(),
+    whatsappWebhookUrl: (process.env.WHATSAPP_WEBHOOK_URL || '').trim(),
+    twilioAccountSid: (process.env.TWILIO_ACCOUNT_SID || '').trim(),
+    twilioAuthToken: (process.env.TWILIO_AUTH_TOKEN || '').trim(),
+    twilioWhatsappFrom: (process.env.TWILIO_WHATSAPP_FROM || 'whatsapp:+14155238886').trim(),
+    whatsappTo: (process.env.WHATSAPP_TO || '').trim(),
+  },
 };
 
 export const isCloudinaryConfigured = () =>
