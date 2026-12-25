@@ -11,6 +11,7 @@ import { ManageContentView } from '../crm/views/ManageContentView';
 import { MailsLeadsView } from '../crm/views/MailsLeadsView';
 import { PersonalInfoView } from '../crm/views/PersonalInfoView';
 import { SettingsView } from '../crm/views/SettingsView';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
   const { toast, loading } = useCrm();
@@ -146,6 +147,13 @@ const CrmWorkspace = ({ session, onSessionUpdated, onLogout }) => {
 };
 
 export const CrmPage = () => {
+  useDocumentMeta({
+    title: 'Studio CRM | Sumit Dhande',
+    description: 'Private owner workspace.',
+    canonical: 'https://sumitdhande.tech/crm',
+    robots: 'noindex, nofollow',
+  });
+
   const [session, setSession] = useState(null);
   const [checking, setChecking] = useState(true);
 

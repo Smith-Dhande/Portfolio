@@ -201,23 +201,25 @@ export const HeroSection = () => {
           }
           className="relative md:absolute md:inset-x-8 md:top-5 lg:top-7 z-10 pointer-events-none select-none flex flex-col items-center text-center pt-2 md:pt-0 mt-auto md:mt-0"
         >
-          <div className="w-full">
-            <span
-              ref={firstNameRef}
-              className="block font-editorial-headline italic font-normal text-text text-[19.5vw] sm:text-[13vw] md:text-[clamp(6.5rem,13vw,11.5rem)] leading-[0.82] tracking-[-0.03em] will-change-transform"
-            >
-              {hero.firstName || 'Sumit'}
+          <h1 className="w-full m-0 p-0 font-normal flex flex-col items-center">
+            <span className="w-full block">
+              <span
+                ref={firstNameRef}
+                className="block font-editorial-headline italic font-normal text-text text-[19.5vw] sm:text-[13vw] md:text-[clamp(6.5rem,13vw,11.5rem)] leading-[0.82] tracking-[-0.03em] will-change-transform"
+              >
+                {hero.firstName || 'Sumit'}
+              </span>
             </span>
-          </div>
 
-          <div className="w-full -mt-1 sm:-mt-2">
-            <span
-              ref={lastNameRef}
-              className="block font-editorial-impact uppercase text-accent-blue text-[22vw] sm:text-[16vw] md:text-[clamp(8.5rem,17.2vw,15.5rem)] leading-[0.84] tracking-[0.02em] will-change-transform"
-            >
-              {hero.lastName || 'DHANDE'}
+            <span className="w-full block -mt-1 sm:-mt-2">
+              <span
+                ref={lastNameRef}
+                className="block font-editorial-impact uppercase text-accent-blue text-[22vw] sm:text-[16vw] md:text-[clamp(8.5rem,17.2vw,15.5rem)] leading-[0.84] tracking-[0.02em] will-change-transform"
+              >
+                {hero.lastName || 'DHANDE'}
+              </span>
             </span>
-          </div>
+          </h1>
         </motion.div>
 
         {/* Foreground Layer: Grounded Mascot Centerpiece + Asymmetric Cover Margins */}

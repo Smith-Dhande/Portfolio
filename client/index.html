@@ -3,11 +3,109 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sumit Dhande — Full-Stack Developer & Creative Engineer</title>
+
+  <!-- Favicon (custom lightweight SD monogram SVG) -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+
+  <!-- Primary SEO -->
+  <title>Sumit Dhande — Full-Stack Developer &amp; MERN Engineer | Amravati, India</title>
   <meta name="description"
-    content="Portfolio of Sumit Vijay Dhande — Full-Stack Developer specializing in MERN stack, Electron, REST APIs, and digital experiences." />
+    content="Official portfolio of Sumit Vijay Dhande (Sumit Dhande) — Full-Stack Developer &amp; MERN Stack Engineer from Amravati, Maharashtra, India. Creator of BS Code IDE, production e-commerce storefronts, and 100/100 Lighthouse web applications." />
+  <meta name="keywords"
+    content="Sumit Dhande, Sumit Vijay Dhande, Full-Stack Developer, MERN Stack Developer, React Developer, Node.js Developer, Amravati, Maharashtra, India, BS Code IDE, PRMCEAM, ClickInnovate, Portfolio" />
+  <meta name="author" content="Sumit Vijay Dhande" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <link rel="canonical" href="https://sumitdhande.tech/" />
+  <meta name="theme-color" content="#0A0A0A" />
+
+  <!-- Open Graph / WhatsApp / LinkedIn / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Sumit Dhande" />
+  <meta property="og:url" content="https://sumitdhande.tech/" />
+  <meta property="og:title" content="Sumit Dhande — Full-Stack Developer &amp; MERN Engineer" />
+  <meta property="og:description"
+    content="Official portfolio of Sumit Vijay Dhande — MERN Stack Engineer, Electron desktop tool builder (BS Code IDE), and full-stack web developer based in Amravati, India." />
+  <meta property="og:image" content="https://sumitdhande.tech/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Sumit Dhande — Full-Stack Developer Portfolio" />
+  <meta property="og:locale" content="en_IN" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sumit Dhande — Full-Stack Developer &amp; MERN Engineer" />
+  <meta name="twitter:description"
+    content="Official portfolio of Sumit Vijay Dhande — MERN Stack Engineer &amp; Creator of BS Code IDE, Amravati, India." />
+  <meta name="twitter:image" content="https://sumitdhande.tech/og-image.png" />
+
+  <!-- Structured Data: Person + WebSite + ProfilePage (JSON-LD) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://sumitdhande.tech/#person",
+          "name": "Sumit Dhande",
+          "alternateName": ["Sumit Vijay Dhande", "Smith Dhande"],
+          "url": "https://sumitdhande.tech/",
+          "image": "https://sumitdhande.tech/og-image.png",
+          "jobTitle": "Full-Stack Developer",
+          "description": "Full-Stack Developer and MERN Stack Engineer from Amravati, Maharashtra, India. Creator of BS Code IDE and builder of production web platforms and 100/100 Lighthouse client sites.",
+          "email": "mailto:smithdhande@gmail.com",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Amravati",
+            "addressRegion": "Maharashtra",
+            "addressCountry": "IN"
+          },
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "Prof. Ram Meghe College of Engineering & Management, Badnera"
+          },
+          "worksFor": {
+            "@type": "Organization",
+            "name": "ClickInnovate Pvt. Ltd."
+          },
+          "knowsAbout": [
+            "Full-Stack Development",
+            "MERN Stack",
+            "React.js",
+            "Node.js",
+            "Express.js",
+            "MongoDB",
+            "JavaScript",
+            "Tailwind CSS",
+            "Electron",
+            "Ollama",
+            "REST APIs",
+            "Technical SEO"
+          ],
+          "sameAs": [
+            "https://github.com/Smith-Dhande",
+            "https://linkedin.com/in/sumit-dhande"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://sumitdhande.tech/#website",
+          "url": "https://sumitdhande.tech/",
+          "name": "Sumit Dhande — Full-Stack Developer Portfolio",
+          "publisher": { "@id": "https://sumitdhande.tech/#person" },
+          "inLanguage": "en-IN"
+        },
+        {
+          "@type": "ProfilePage",
+          "@id": "https://sumitdhande.tech/#profilepage",
+          "url": "https://sumitdhande.tech/",
+          "name": "Sumit Dhande — Full-Stack Developer & MERN Engineer",
+          "mainEntity": { "@id": "https://sumitdhande.tech/#person" }
+        }
+      ]
+    }
+  </script>
 
   <!-- Google Fonts: DM Serif Display, Anton, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,6 +117,26 @@
 
 <body class="bg-bg text-text antialiased selection:bg-accent selection:text-bg">
   <div id="root"></div>
+  <noscript>
+    <main style="max-width:760px;margin:48px auto;padding:24px;font-family:Inter,system-ui,sans-serif;line-height:1.6;">
+      <h1>Sumit Dhande (Sumit Vijay Dhande) — Full-Stack Developer</h1>
+      <p>Full-Stack Developer &amp; MERN Stack Engineer based in Amravati, Maharashtra, India. Final-year B.E. Information Technology student at Prof. Ram Meghe College of Engineering &amp; Management (PRMCEAM), Badnera, and MERN Stack Developer Intern at ClickInnovate Pvt. Ltd.</p>
+      <h2>Selected Projects</h2>
+      <ul>
+        <li><a href="/project/bs-code-ide">BS Code IDE</a> — AI-powered desktop code editor built with Electron, Monaco Editor, and Ollama.</li>
+        <li><a href="/project/trimurti-jewellers">Trimurti Jewellers</a> — Luxury jewellery e-commerce platform and custom CMS.</li>
+        <li><a href="/project/kedia-mall">Kedia Mall</a> — Full-stack electronics showroom portal and inventory CMS.</li>
+        <li><a href="/project/cdc-akola">CDC Akola Healthcare</a> — Accessible healthcare clinic portal achieving 100/100 Lighthouse scores.</li>
+        <li><a href="/project/etender-guru">eTender Guru</a> — Bilingual (English/Marathi) e-tendering education platform.</li>
+      </ul>
+      <h2>Profiles &amp; Contact</h2>
+      <p>
+        <a href="https://github.com/Smith-Dhande">GitHub</a> ·
+        <a href="https://linkedin.com/in/sumit-dhande">LinkedIn</a> ·
+        <a href="mailto:smithdhande@gmail.com">smithdhande@gmail.com</a>
+      </p>
+    </main>
+  </noscript>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

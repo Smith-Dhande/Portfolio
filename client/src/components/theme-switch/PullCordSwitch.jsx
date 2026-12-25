@@ -8,6 +8,8 @@ export const PullCordSwitch = () => {
   const [isPulling, setIsPulling] = useState(false);
   const [hasTriggered, setHasTriggered] = useState(false);
   const containerRef = useRef(null);
+  const hasTriggeredRef = useRef(false);
+  const maxPullSeenRef = useRef(0);
 
   // Physics motion values
   const pullY = useMotionValue(0);
@@ -22,12 +24,13 @@ export const PullCordSwitch = () => {
   const BASE_HEIGHT = 65;
   const MAX_PULL = 46;
   const TRIGGER_PULL = 28;
+  const TAP_SLOP = 8;
 
   // Transform coordinates for SVG curve
-  const cordEndY = useTransform(smoothY, y => BASE_HEIGHT + y);
-  const handleY = useTransform(smoothY, y => BASE_HEIGHT + y);
+  const cordEndY = useTransform(smoothY, (y) => BASE_HEIGHT + y);
+  const handleY = useTransform(smoothY, (y) => BASE_HEIGHT + y);
 
-  // Listen to ambient mouse movement near the cord to create gentle pendulum sway
+  // Listen to ambient mouse movement near the cord to create gentle pendulum sway (desktop only)
   useEffect(() => {
     const handleMouseMove = (e) => {
       if (isPulling || !containerRef.current) return;
@@ -39,7 +42,6 @@ export const PullCordSwitch = () => {
       const distance = Math.hypot(distX, distY);
 
       if (distance < 160) {
-        // Subtle magnetic sway towards cursor
         const pullFactor = (1 - distance / 160) * 10;
         swayX.set(Math.sign(distX) * Math.min(Math.abs(distX * 0.08), pullFactor));
       } else {
@@ -54,46 +56,104 @@ export const PullCordSwitch = () => {
   // Helper to get the knob's bounding rect for the circular reveal origin
   const getKnobRect = () => {
     if (containerRef.current) {
-      // The hanging pull handle (motion.div with role=button) is the visual toggle
       const knob = containerRef.current.querySelector('[role="button"]');
       if (knob) return knob.getBoundingClientRect();
     }
     return null;
   };
 
-  // Click & Drag / Pull handlers
+  // Click / Tap & Drag / Pull handlers — safe on mobile touch (prevents pull-to-refresh)
   const handlePointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+
+    const target = e.currentTarget;
+    const pointerId = e.pointerId;
+    const startX = e.clientX;
+    const startY = e.clientY;
+
+    // Prevent browser scroll / pull-to-refresh while gripping the cord
+    if (e.cancelable) e.preventDefault();
+    try {
+      target.setPointerCapture?.(pointerId);
+    } catch {
+      // ignore if capture is unsupported
+    }
+
     setIsPulling(true);
     setGlobalPulling(true);
     setHasTriggered(false);
-    const startY = e.clientY;
+    hasTriggeredRef.current = false;
+    maxPullSeenRef.current = 0;
 
-    const onPointerMove = (moveEvent) => {
-      const deltaY = Math.max(0, moveEvent.clientY - startY);
-      const clampedY = Math.min(deltaY * 0.85, MAX_PULL);
-      pullY.set(clampedY);
-
-      if (clampedY >= TRIGGER_PULL && !hasTriggered) {
-        if (navigator.vibrate) navigator.vibrate(12);
-        setHasTriggered(true);
+    const cleanup = () => {
+      try {
+        if (target.hasPointerCapture?.(pointerId)) {
+          target.releasePointerCapture(pointerId);
+        }
+      } catch {
+        // ignore
       }
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
     };
 
-    const onPointerUp = () => {
-      const currentPull = pullY.get();
-      if (currentPull >= TRIGGER_PULL) {
+    const finishPull = (shouldToggle) => {
+      cleanup();
+      if (shouldToggle) {
         toggleTheme(getKnobRect());
       }
       pullY.set(0);
       setIsPulling(false);
       setGlobalPulling(false);
       setHasTriggered(false);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
+      hasTriggeredRef.current = false;
+      maxPullSeenRef.current = 0;
     };
 
-    window.addEventListener('pointermove', onPointerMove);
+    const onPointerMove = (moveEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+      if (moveEvent.cancelable) moveEvent.preventDefault();
+
+      const dx = Math.abs(moveEvent.clientX - startX);
+      const dyRaw = moveEvent.clientY - startY;
+      maxPullSeenRef.current = Math.max(maxPullSeenRef.current, Math.hypot(dx, dyRaw));
+
+      const deltaY = Math.max(0, dyRaw);
+      const clampedY = Math.min(deltaY * 0.85, MAX_PULL);
+      pullY.set(clampedY);
+
+      if (clampedY >= TRIGGER_PULL && !hasTriggeredRef.current) {
+        if (navigator.vibrate) navigator.vibrate(12);
+        hasTriggeredRef.current = true;
+        setHasTriggered(true);
+      }
+    };
+
+    const onPointerUp = (upEvent) => {
+      if (upEvent.pointerId !== pointerId) return;
+      const currentPull = pullY.get();
+      const isQuickTap = maxPullSeenRef.current < TAP_SLOP;
+
+      if (currentPull >= TRIGGER_PULL) {
+        finishPull(true);
+      } else if (isQuickTap) {
+        // Give a crisp miniature tug bounce before toggling on tap
+        pullY.set(TRIGGER_PULL * 0.7);
+        setTimeout(() => finishPull(true), 110);
+      } else {
+        finishPull(false);
+      }
+    };
+
+    const onPointerCancel = (cancelEvent) => {
+      if (cancelEvent.pointerId !== pointerId) return;
+      finishPull(false);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
   };
 
   // Keyboard accessibility
@@ -109,14 +169,14 @@ export const PullCordSwitch = () => {
   };
 
   return (
-    <div 
+    <div
       ref={containerRef}
-      className="relative flex flex-col items-center justify-start select-none pointer-events-auto"
-      style={{ width: '48px', height: '120px' }}
-      title={`Theme: ${theme.toUpperCase()} (Pull cord to switch)`}
+      className="relative flex flex-col items-center justify-start select-none pointer-events-auto touch-none"
+      style={{ width: '48px', height: '124px', touchAction: 'none' }}
+      title={`Theme: ${theme.toUpperCase()} (Pull or tap cord to switch)`}
     >
       {/* Eyelet Bracket: Physically tied / anchored to the bottom border of the navbar */}
-      <div className="flex flex-col items-center -mt-0.5">
+      <div className="flex flex-col items-center -mt-0.5 pointer-events-none">
         {/* Metal Mount Plate */}
         <div className="w-3 h-1 bg-text-secondary/70 rounded-full border border-border shadow-xs" />
         {/* Tiny Hanging Ring / Loop */}
@@ -124,39 +184,37 @@ export const PullCordSwitch = () => {
       </div>
 
       {/* SVG Cord */}
-      <svg 
-        className="overflow-visible absolute top-2 pointer-events-none" 
-        width="40" 
+      <svg
+        className="overflow-visible absolute top-2 pointer-events-none"
+        width="40"
         height="130"
       >
         <motion.path
-          d={useTransform(
-            [smoothSwayX, cordEndY],
-            ([sx, ey]) => {
-              const startX = 20;
-              const startY = 1;
-              const endX = 20 + sx;
-              const endY = ey;
-              const midX = 20 + sx * 0.5;
-              const midY = endY * 0.5;
-              return `M ${startX} ${startY} Q ${midX} ${midY} ${endX} ${endY}`;
-            }
-          )}
+          d={useTransform([smoothSwayX, cordEndY], ([sx, ey]) => {
+            const startX = 20;
+            const startY = 1;
+            const endX = 20 + sx;
+            const endY = ey;
+            const midX = 20 + sx * 0.5;
+            const midY = endY * 0.5;
+            return `M ${startX} ${startY} Q ${midX} ${midY} ${endX} ${endY}`;
+          })}
           fill="none"
           stroke="currentColor"
           className="text-text-secondary transition-colors duration-300"
           strokeWidth="1.35"
-          strokeDasharray={isPulling ? "none" : "2.5, 1.5"}
+          strokeDasharray={isPulling ? 'none' : '2.5, 1.5'}
         />
       </svg>
 
-      {/* Hanging Physical Pull Handle */}
+      {/* Hanging Physical Pull Handle (expanded invisible 48x48 touch hitbox for mobile) */}
       <motion.div
         role="button"
         tabIndex={0}
-        aria-label={`Current theme is ${theme}. Pull cord to switch to ${theme === 'dark' ? 'light' : 'dark'} theme.`}
+        aria-label={`Current theme is ${theme}. Pull or tap cord to switch to ${theme === 'dark' ? 'light' : 'dark'} theme.`}
         onPointerDown={handlePointerDown}
         onKeyDown={handleKeyDown}
+        onContextMenu={(e) => e.preventDefault()}
         onHoverStart={() => {
           setIsHovered(true);
           setIsCordHovered(true);
@@ -169,43 +227,56 @@ export const PullCordSwitch = () => {
           y: handleY,
           x: smoothSwayX,
           cursor: isPulling ? 'grabbing' : 'grab',
+          touchAction: 'none',
         }}
         whileHover={{ scale: 1.12 }}
         whileTap={{ scale: 0.95 }}
-        className="absolute top-2 flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue rounded-full group"
+        className="absolute top-2 flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue rounded-full group touch-none"
       >
+        {/* Invisible expanded touch target (48×48px) — zero visual change */}
+        <span
+          aria-hidden="true"
+          className="absolute -inset-x-5 -inset-y-4 rounded-full bg-transparent"
+        />
+
         {/* Metal Ferrule Connector */}
-        <div className="w-2 h-2 rounded-t-sm bg-text-secondary border-t border-border shadow-inner" />
-        
+        <div className="relative z-10 w-2 h-2 rounded-t-sm bg-text-secondary border-t border-border shadow-inner" />
+
         {/* Weighted Vintage Handle / Bell Drop */}
-        <div 
-          className={`w-3.5 h-6 rounded-b-full rounded-t-sm transition-all duration-300 flex items-center justify-center shadow-md ${
-            theme === 'dark' 
-              ? 'bg-gradient-to-b from-[#2C2C2C] to-[#161616] border border-[#3A3A3A] group-hover:border-[#F5F3EF]/60 shadow-[0_4px_12px_rgba(0,0,0,0.6)]' 
+        <div
+          className={`relative z-10 w-3.5 h-6 rounded-b-full rounded-t-sm transition-all duration-300 flex items-center justify-center shadow-md ${
+            theme === 'dark'
+              ? 'bg-gradient-to-b from-[#2C2C2C] to-[#161616] border border-[#3A3A3A] group-hover:border-[#F5F3EF]/60 shadow-[0_4px_12px_rgba(0,0,0,0.6)]'
               : 'bg-gradient-to-b from-[#FAF8F4] to-[#DCD6CA] border border-[#9E978B] group-hover:border-[#121212] shadow-[0_4px_12px_rgba(18,18,18,0.18)]'
           }`}
         >
           {/* Subtle indicator dot inside handle */}
-          <div 
+          <div
             className={`w-1 h-1 rounded-full transition-colors duration-300 ${
-              theme === 'dark' ? 'bg-amber-400/80 shadow-[0_0_6px_rgba(251,191,36,0.8)]' : 'bg-[#1D4ED8]'
-            }`} 
+              theme === 'dark'
+                ? 'bg-amber-400/80 shadow-[0_0_6px_rgba(251,191,36,0.8)]'
+                : 'bg-[#1D4ED8]'
+            }`}
           />
         </div>
 
         {/* Hover / Pull Tooltip */}
-        <div 
+        <div
           className={`absolute top-full mt-1.5 px-2 py-0.5 rounded text-[10px] font-mono tracking-wider uppercase whitespace-nowrap pointer-events-none transition-all duration-200 border ${
-            isHovered || isPulling
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 -translate-y-1'
+            isHovered || isPulling ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
           } ${
-            theme === 'dark' 
-              ? 'bg-[#181818] text-[#F5F3EF] border-[#333]' 
+            theme === 'dark'
+              ? 'bg-[#181818] text-[#F5F3EF] border-[#333]'
               : 'bg-[#FAF8F4] text-[#121212] border-[#B8B1A5] shadow-sm'
           }`}
         >
-          {isPulling ? (hasTriggered ? 'Release!' : 'Pull...') : (theme === 'dark' ? 'Pull for Light' : 'Pull for Dark')}
+          {isPulling
+            ? hasTriggered
+              ? 'Release!'
+              : 'Pull...'
+            : theme === 'dark'
+              ? 'Pull for Light'
+              : 'Pull for Dark'}
         </div>
       </motion.div>
     </div>

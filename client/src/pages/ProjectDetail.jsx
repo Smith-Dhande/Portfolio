@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { ArrowLeft, ExternalLink, Github, CheckCircle2, Calendar, ShieldCheck } from 'lucide-react';
 import { Footer } from '../components/footer/Footer';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export const ProjectDetail = () => {
   const { id } = useParams();
@@ -10,6 +11,23 @@ export const ProjectDetail = () => {
   const { projects: projectsData, trackEvent } = usePortfolioData();
   const project = projectsData.find((p) => p.id === id || p.mongoId === id);
   const trackedRef = useRef(null);
+
+  useDocumentMeta({
+    title: project
+      ? `${project.title} — Case Study | Sumit Dhande`
+      : 'Project Not Found | Sumit Dhande',
+    description: project
+      ? `${project.tagline} Built by Sumit Dhande (${project.category}, ${project.year}).`
+      : 'Case study from the portfolio of Sumit Vijay Dhande.',
+    canonical: `https://sumitdhande.tech/project/${id}`,
+    robots: project ? 'index, follow' : 'noindex, follow',
+    ogImage: project?.image?.startsWith('http')
+      ? project.image
+      : project?.image
+        ? `https://sumitdhande.tech${project.image}`
+        : 'https://sumitdhande.tech/og-image.png',
+    ogType: 'article',
+  });
 
   useEffect(() => {
     window.scrollTo(0, 0);
