@@ -77,7 +77,7 @@ app.use(errorHandler);
 
 const start = async () => {
   await connectDB();
-  const host = env.isProd ? '0.0.0.0' : '127.0.0.1';
+  const host = '0.0.0.0';
   const server = app.listen(env.port, host, () => {
     console.log(`[Server] Running securely on http://${host}:${env.port} (${env.nodeEnv})`);
   });
