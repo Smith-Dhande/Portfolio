@@ -21,7 +21,7 @@ export const env = {
   port: Number(process.env.PORT) || 5000,
   clientOrigins: (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
-    .map((u) => u.trim())
+    .map((u) => u.trim().replace(/\/+$/, ''))
     .filter(Boolean),
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/sumit_portfolio_crm',
   jwtSecret:
@@ -45,11 +45,6 @@ export const env = {
     smtpSecure: process.env.SMTP_SECURE === 'true',
     smtpUser: (process.env.SMTP_USER || '').trim(),
     smtpPass: (process.env.SMTP_PASS || '').trim(),
-    whatsappWebhookUrl: (process.env.WHATSAPP_WEBHOOK_URL || '').trim(),
-    twilioAccountSid: (process.env.TWILIO_ACCOUNT_SID || '').trim(),
-    twilioAuthToken: (process.env.TWILIO_AUTH_TOKEN || '').trim(),
-    twilioWhatsappFrom: (process.env.TWILIO_WHATSAPP_FROM || 'whatsapp:+14155238886').trim(),
-    whatsappTo: (process.env.WHATSAPP_TO || '').trim(),
   },
 };
 

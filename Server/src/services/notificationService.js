@@ -52,83 +52,13 @@ export async function sendEmailNotification({ name, email, subject, message }) {
   return { sent: true };
 }
 
-export async function sendWhatsAppNotification({ name, email, subject, message }) {
-  const {
-    twilioAccountSid,
-    twilioAuthToken,
-    twilioWhatsappFrom,
-    whatsappTo,
-    whatsappWebhookUrl,
-  } = env.notifications;
-
-  const textBody = `New Portfolio Inquiry\nFrom: ${name} (${email})\nSubject: ${subject}\n\n${message.slice(0, 500)}`;
-
-  // Option A: Twilio WhatsApp API
-  if (twilioAccountSid && twilioAuthToken && whatsappTo) {
-    const endpoint = `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`;
-    const auth = Buffer.from(`${twilioAccountSid}:${twilioAuthToken}`).toString('base64');
-    const fromFormatted = twilioWhatsappFrom.startsWith('whatsapp:')
-      ? twilioWhatsappFrom
-      : `whatsapp:${twilioWhatsappFrom}`;
-    const toFormatted = whatsappTo.startsWith('whatsapp:') ? whatsappTo : `whatsapp:${whatsappTo}`;
-    const body = new URLSearchParams({
-      From: fromFormatted,
-      To: toFormatted,
-      Body: textBody,
-    });
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${auth}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body,
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`Twilio WhatsApp failed (${res.status}): ${errText}`);
-    }
-    return { sent: true, provider: 'twilio' };
-  }
-
-  // Option B: CallMeBot GET or Custom JSON Webhook
-  if (whatsappWebhookUrl) {
-    if (whatsappWebhookUrl.includes('callmebot.com')) {
-      const url = new URL(whatsappWebhookUrl);
-      url.searchParams.set('text', textBody);
-      const res = await fetch(url.toString());
-      if (!res.ok) throw new Error(`CallMeBot WhatsApp failed (${res.status})`);
-      return { sent: true, provider: 'callmebot' };
-    }
-
-    const res = await fetch(whatsappWebhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, subject, message, text: textBody }),
-    });
-    if (!res.ok) {
-      throw new Error(`WhatsApp webhook failed (${res.status})`);
-    }
-    return { sent: true, provider: 'webhook' };
-  }
-
-  return { sent: false, reason: 'WhatsApp not configured' };
-}
-
 export async function dispatchInquiryNotifications(payload) {
-  const results = await Promise.allSettled([
-    sendEmailNotification(payload),
-    sendWhatsAppNotification(payload),
-  ]);
-
-  results.forEach((r, idx) => {
-    const channel = idx === 0 ? 'Email' : 'WhatsApp';
-    if (r.status === 'rejected') {
-      console.warn(`[Notify:${channel}] Failed:`, r.reason?.message || r.reason);
-    } else if (r.value?.sent) {
-      console.log(`[Notify:${channel}] Sent (${r.value.provider || 'smtp'})`);
+  try {
+    const result = await sendEmailNotification(payload);
+    if (result.sent) {
+      console.log('[Notify:Email] Sent');
     }
-  });
+  } catch (err) {
+    console.warn('[Notify:Email] Failed:', err.message || err);
+  }
 }

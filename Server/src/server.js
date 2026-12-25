@@ -31,10 +31,13 @@ app.use(
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || env.clientOrigins.includes(origin)) {
+      const normalized = origin ? origin.replace(/\/+$/, '') : null;
+      if (!normalized || env.clientOrigins.includes(normalized)) {
         return callback(null, true);
       }
-      return callback(new Error('Origin not allowed by CORS policy.'));
+      const err = new Error('Origin not allowed by CORS policy.');
+      err.statusCode = 403;
+      return callback(err);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -53,7 +56,11 @@ app.use(hpp());
 // Global rate limit
 app.use('/api', apiLimiter);
 
-// Health check
+// Root & Health check
+app.get('/', (_req, res) => {
+  res.json({ service: 'portfolio-crm-api', status: 'ok' });
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', env: env.nodeEnv, timestamp: new Date().toISOString() });
 });
@@ -70,9 +77,17 @@ app.use(errorHandler);
 
 const start = async () => {
   await connectDB();
-  app.listen(env.port, () => {
-    console.log(`[Server] Running securely on http://localhost:${env.port} (${env.nodeEnv})`);
+  const host = env.isProd ? '0.0.0.0' : '127.0.0.1';
+  const server = app.listen(env.port, host, () => {
+    console.log(`[Server] Running securely on http://${host}:${env.port} (${env.nodeEnv})`);
   });
+
+  const shutdown = (signal) => {
+    console.log(`[Server] Received ${signal}, shutting down gracefully...`);
+    server.close(() => process.exit(0));
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 };
 
 start().catch((err) => {
